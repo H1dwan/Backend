@@ -1,0 +1,45 @@
+/*****************************************************************//**
+ * \file   LogicSystem.h
+ * \brief  
+ * 
+ * \author 11361
+ * \date   December 2024
+ *********************************************************************/
+#pragma once
+#include <cstdint>
+#include <map>
+#include <functional>
+#include "CSession.h"
+#include "Singleton.hpp"
+#include "data.h"
+
+
+class LogicSystem : public Singleton<LogicSystem>
+{
+	friend class Singleton<LogicSystem>;
+public:
+	// uint16_t 为 msg_id，string 为 RecvNode 中的数据
+	using FunCallBack = std::function<void(std::shared_ptr<CSession>, uint16_t, const std::string&)>;
+
+	~LogicSystem();
+	void PostMsgToQue(std::shared_ptr<LogicNode> msg);
+
+private:
+	LogicSystem();
+
+	void _DealMsg();
+	void _RegisterCallback();
+	void _LoginHandler(std::shared_ptr<CSession> session, uint16_t msg_id, const std::string& msg_data);
+
+	bool _GetBaseInfo(const std::string& base_key, int uid, std::shared_ptr<UserInfo>& user_info);
+
+private:
+	bool _b_stop;
+	std::thread _worker_thread;
+	std::map<uint16_t, FunCallBack> _fun_callbacks;		// key 是 msg_id，val 是处理该类型数据的回调函数
+
+	std::queue<std::shared_ptr<LogicNode>> _msg_que;	// 消息队列
+	std::mutex _mutex;
+	std::condition_variable _cond;
+};
+
