@@ -6,6 +6,8 @@
 #include "MysqlMgr.h"
 #include "ConfigMgr.h"
 #include "UserMgr.h"
+#include "utils.h"
+#include "ChatGrpcClient.h"
 
 LogicSystem::LogicSystem() : _b_stop(false)
 {
@@ -91,15 +93,23 @@ void LogicSystem::_RegisterCallback()
 {
 	_fun_callbacks[MSG_CHAT_LOGIN] = std::bind(&LogicSystem::_LoginHandler, this,
 		std::placeholders::_1, std::placeholders::_2, std::placeholders::_3);
+
+	_fun_callbacks[ID_SEARCH_USER_REQ] = std::bind(&LogicSystem::_SearchInfo, this,
+		std::placeholders::_1, std::placeholders::_2, std::placeholders::_3);
+
+	_fun_callbacks[ID_ADD_FRIEND_REQ] = std::bind(&LogicSystem::_AddFriendApply, this,
+		std::placeholders::_1, std::placeholders::_2, std::placeholders::_3);
+
+	_fun_callbacks[ID_AUTH_FRIEND_REQ] = std::bind(&LogicSystem::_AuthFriendApply, this,
+		std::placeholders::_1, std::placeholders::_2, std::placeholders::_3);
+
+	_fun_callbacks[ID_TEXT_CHAT_MSG_REQ] = std::bind(&LogicSystem::_DealChatTextMsg, this,
+		std::placeholders::_1, std::placeholders::_2, std::placeholders::_3);
 }
 
-/**
- * 处理客户端的登录请求.
- * 
- * \param session
- * \param msg_id
- * \param msg_data
- */
+/// <summary>
+/// 处理客户端的登录请求
+/// </summary>
 void LogicSystem::_LoginHandler(std::shared_ptr<CSession> session, uint16_t msg_id, const std::string& msg_data)
 {
 	// 将字节消息解析为 JSON 格式
@@ -122,7 +132,7 @@ void LogicSystem::_LoginHandler(std::shared_ptr<CSession> session, uint16_t msg_
 	std::string token_value;
 	if (!RedisMgr::GetInstance()->Get(token_key, token_value))
 	{
-		root["error"] = ErrorCodes::UID_INVALID;
+		root["error"] = ErrorCodes::TOKEN_INVALID;
 		return;
 	}
 	if (token != token_value)
@@ -134,6 +144,7 @@ void LogicSystem::_LoginHandler(std::shared_ptr<CSession> session, uint16_t msg_
 	// uid 验证
 	std::string base_key = USER_BASE_INFO + std::to_string(uid);
 	auto user_info = std::make_shared<UserInfo>();
+	// TODO: 改写 GetBaseInfo 实现统一 GetUserByUID
 	if (!_GetBaseInfo(base_key, uid, user_info))
 	{
 		root["error"] = ErrorCodes::UID_INVALID;
@@ -150,9 +161,41 @@ void LogicSystem::_LoginHandler(std::shared_ptr<CSession> session, uint16_t msg_
 	root["desc"] = user_info->desc;
 	root["icon"] = user_info->icon;
 
-	// TODO: 从数据库获取申请列表
+	// 从 mysql 数据库获取申请列表
+	std::vector<std::shared_ptr<ApplyInfo>> apply_list;
+	if (_GetFriendApplyInfo(uid, apply_list))
+	{
+		for (auto& apply : apply_list)
+		{
+			Json::Value apply_notice;
+			apply_notice["name"] = apply->name;
+			apply_notice["uid"] = apply->uid;
+			apply_notice["icon"] = apply->icon;
+			apply_notice["nickname"] = apply->nickname;
+			apply_notice["gender"] = apply->gender;
+			apply_notice["desc"] = apply->desc;
+			apply_notice["status"] = apply->status;
+			root["apply_list"].append(apply_notice);
+		}
+	}
 
-	// TODO: 获取好友列表
+	// 获取好友列表
+	std::vector<std::shared_ptr<UserInfo>> friend_list;
+	if (_GetFriendList(uid, friend_list))
+	{
+		for (const auto& friend_ele : friend_list)
+		{
+			Json::Value obj;
+			obj["name"] = friend_ele->name;
+			obj["uid"] = friend_ele->uid;
+			obj["icon"] = friend_ele->icon;
+			obj["nickname"] = friend_ele->nickname;
+			obj["gender"] = friend_ele->gender;
+			obj["desc"] = friend_ele->desc;
+			obj["backname"] = friend_ele->back;
+			root["friend_list"].append(obj);
+		}
+	}
 
 	// 更新 Redis 中 ChatServer 的登录数量
 	std::string server_name = ConfigMgr::Inst()["SelfServer"]["NAME"];
@@ -169,6 +212,267 @@ void LogicSystem::_LoginHandler(std::shared_ptr<CSession> session, uint16_t msg_
 	UserMgr::GetInstance()->setUserSession(uid, session);
 }
 
+/// <summary>
+/// 处理搜索用户请求
+/// </summary>
+/// <param name="session"></param>
+/// <param name="msg_id"></param>
+/// <param name="msg_data"></param>
+void LogicSystem::_SearchInfo(std::shared_ptr<CSession> session, const short& msg_id, const std::string& msg_data)
+{
+	// 将字节消息解析为 JSON 格式
+	Json::Value src_root;
+	Json::Reader reader;
+	reader.parse(msg_data, src_root);
+	auto uid_str = src_root["uid"].asString();	// 可能是UID或者用户名name
+	std::cout << "user SearchInfo uid is  " << uid_str << std::endl;
+
+	Json::Value root;	// 返回给客户端的消息
+	// 使用 defer 来实现离开作用域后自动发送
+	Defer defer([this, &root, session]() {
+		std::string return_str = root.toStyledString();
+		session->Send(return_str, MSG_IDS::ID_SEARCH_USER_RSP);
+		});
+
+	// 将 uid_str 转换成 uid 进行查询
+	auto uid = utils::isDigits(uid_str) ? std::stoi(uid_str)
+		: MysqlMgr::GetInstance()->GetUIDByName(uid_str);
+	_GetUserByUID(uid, root);
+	return;
+}
+
+/// <summary>
+/// 处理客户端发来的添加好友请求 ID_ADD_FRIEND_REQ
+/// 根据好友所处服务器，对该请求进行转发，
+/// </summary>
+void LogicSystem::_AddFriendApply(std::shared_ptr<CSession> session, const short& msg_id, const std::string& msg_data)
+{
+	// 将字节消息解析为 JSON 格式
+	Json::Value src_root;
+	Json::Reader reader;
+	reader.parse(msg_data, src_root);
+	auto uid = src_root["uid"].asInt();
+	auto touid = src_root["touid"].asInt();
+	auto applyname = src_root["applyname"].asString();
+	auto bakname = src_root["backname"].asString();
+
+	Json::Value root;	// 返回给客户端的消息
+	root["error"] = ErrorCodes::SUCCESS;
+	Defer defer([this, &root, session]() {
+		std::string return_str = root.toStyledString();
+		session->Send(return_str, MSG_IDS::ID_ADD_FRIEND_RSP);
+		});
+
+	// 向数据库中插入添加好友的条目
+	MysqlMgr::GetInstance()->AddFriendApply(uid, touid);
+	// 查询 redis 查找 touid 对应的 server ip
+	std::string to_ip;
+	if (!RedisMgr::GetInstance()->Get(USER_IP_PREFIX + std::to_string(touid), to_ip))
+	{
+		root["error"] = ErrorCodes::UID_INVALID;
+		std::cout << "redis doesn't exist user with uid " << touid << std::endl;
+		return;
+	}
+
+	auto apply_info = std::make_shared<UserInfo>();
+	bool b_info = _GetBaseInfo(USER_BASE_INFO + std::to_string(uid), uid, apply_info);
+
+	auto& cfg = ConfigMgr::Inst();
+	auto self_name = cfg["SelfServer"]["NAME"];
+
+	// recver 在本服务器，则直接通知对方有申请消息
+	if (to_ip == self_name)
+	{
+		auto session = UserMgr::GetInstance()->getSession(touid);
+		// 在内存中则直接发送通知对方
+		if (session)
+		{
+			Json::Value notify;
+			notify["error"] = ErrorCodes::SUCCESS;
+			notify["applyuid"] = uid;
+			notify["name"] = applyname;
+			notify["desc"] = "";
+			if (b_info)
+			{
+				notify["gender"] = apply_info->gender;
+				notify["icon"] = apply_info->icon;
+				notify["nickname"] = apply_info->nickname;
+			}
+			session->Send(notify.toStyledString(), MSG_IDS::ID_NOTIFY_ADD_FRIEND_REQ);
+			std::cout << "apply uid: " << uid << "and to uid: " << touid << " are on the same server!\n";
+		}
+		return;
+	}
+
+	// recver 在其它服务器，则通过 gRPC 将请求消息转发给对应的服务器
+	AddFriendReq add_req;
+	add_req.set_applyuid(uid);
+	add_req.set_touid(touid);
+	add_req.set_name(applyname);
+	add_req.set_desc("");
+	if (b_info)
+	{
+		add_req.set_gender(apply_info->gender);
+		add_req.set_nick(apply_info->nickname);
+		add_req.set_icon(apply_info->icon);
+	}
+	// 发送通知
+	ChatGrpcClient::GetInstance()->NotifyAddFriend(to_ip, add_req);
+	return;
+}
+
+/// <summary>
+/// 
+/// </summary>
+void LogicSystem::_AuthFriendApply(std::shared_ptr<CSession> session, const short& msg_id, const std::string& msg_data)
+{
+	// 将字节消息解析为 JSON 格式
+	Json::Value src_root;
+	Json::Reader reader;
+	reader.parse(msg_data, src_root);
+	auto uid = src_root["fromuid"].asInt();
+	auto touid = src_root["touid"].asInt();
+	auto back_name = src_root["backname"].asString();
+	std::cout << "from " << uid << " auth friend to " << touid << std::endl;
+
+	Json::Value root;	// 返回给客户端的消息
+	root["error"] = ErrorCodes::SUCCESS;
+	Defer defer([this, &root, session]() {
+		std::string return_str = root.toStyledString();
+		session->Send(return_str, MSG_IDS::ID_AUTH_FRIEND_RSP);
+		});
+
+	// 查找用户信息
+	auto user_info = std::make_shared<UserInfo>();
+	if (!_GetBaseInfo(USER_BASE_INFO + std::to_string(touid), touid, user_info))
+	{
+		root["error"] = ErrorCodes::UID_INVALID;
+		return;
+	}
+	root["uid"] = user_info->uid;
+	root["gender"] = user_info->gender;
+	root["name"] = user_info->name;
+	root["nickname"] = user_info->nickname;
+	root["icon"] = user_info->icon;
+
+	// 更新数据库中好友申请的状态
+	MysqlMgr::GetInstance()->AuthFriendApply(uid, touid);
+	// 更新数据库添加好友
+	MysqlMgr::GetInstance()->AddFriend(uid, touid, back_name);
+
+	// 通知另一方客户端，好友申请已通过
+	std::string to_ip;
+	// 查询 redis 查找 touid 对应的 server ip
+	if (!RedisMgr::GetInstance()->Get(USER_IP_PREFIX + std::to_string(touid), to_ip))	
+	{
+		root["error"] = ErrorCodes::UID_INVALID;
+		std::cout << "redis doesn't exist user with uid " << touid << std::endl;
+		return;
+	}
+	auto& cfg = ConfigMgr::Inst();
+	auto self_name = cfg["SelfServer"]["NAME"];
+	// recver 在本服务器，则直接通知对方有申请消息
+	if (to_ip == self_name)
+	{
+		auto session = UserMgr::GetInstance()->getSession(touid);
+		// 在内存中则直接发送通知对方
+		if (session)
+		{
+			Json::Value notify;
+			notify["error"] = ErrorCodes::SUCCESS;
+			notify["fromuid"] = uid;
+			notify["touid"] = touid;
+			auto user_info = std::make_shared<UserInfo>();
+			if (!_GetBaseInfo(USER_BASE_INFO + std::to_string(uid), uid, user_info))
+			{
+				notify["error"] = ErrorCodes::UID_INVALID;
+			}
+			notify["name"] = user_info->name;
+			notify["nickname"] = user_info->nickname;
+			notify["icon"] = user_info->icon;
+			notify["gender"] = user_info->gender;
+			session->Send(notify.toStyledString(), MSG_IDS::ID_NOTIFY_AUTH_FRIEND_REQ);
+		}
+		return;
+	}
+
+	// recver 在其它服务器，则通过 gRPC 将请求消息转发给对应的服务器
+	AuthFriendReq auth_req;
+	auth_req.set_fromuid(uid);
+	auth_req.set_touid(touid);
+	// 发送通知
+	ChatGrpcClient::GetInstance()->NotifyAuthFriend(to_ip, auth_req);
+	return;
+}
+
+/// <summary>
+/// 处理 text 消息的转发
+/// </summary>
+/// <param name="session"></param>
+/// <param name="msg_id"></param>
+/// <param name="msg_data"></param>
+void LogicSystem::_DealChatTextMsg(std::shared_ptr<CSession> session, const short& msg_id, const std::string& msg_data)
+{
+	// 将字节消息解析为 JSON 格式
+	Json::Value src_root;
+	Json::Reader reader;
+	reader.parse(msg_data, src_root);
+	auto uid = src_root["fromuid"].asInt();
+	auto touid = src_root["touid"].asInt();
+	const Json::Value  arrays = src_root["text_array"];
+
+	Json::Value rtvalue;
+	rtvalue["error"] = ErrorCodes::SUCCESS;
+	rtvalue["fromuid"] = uid;
+	rtvalue["touid"] = touid;
+	rtvalue["text_array"] = arrays;
+	Defer defer([this, &rtvalue, session]() {
+		std::string return_str = rtvalue.toStyledString();
+		session->Send(return_str, MSG_IDS::ID_TEXT_CHAT_MSG_RSP);
+		});
+
+
+	std::string to_ip;
+	// 查询 redis 查找 touid 对应的 server ip
+	if (!RedisMgr::GetInstance()->Get(USER_IP_PREFIX + std::to_string(touid), to_ip))
+	{
+		rtvalue["error"] = ErrorCodes::UID_INVALID;
+		std::cout << "redis doesn't exist user with uid " << touid << std::endl;
+		return;
+	}
+	auto& cfg = ConfigMgr::Inst();
+	auto self_name = cfg["SelfServer"]["NAME"];
+	// recver 在本服务器，则直接通知对方有申请消息
+	if (to_ip == self_name)
+	{
+		auto session = UserMgr::GetInstance()->getSession(touid);
+		// 在内存中则直接发送通知对方
+		if (session)
+		{
+			session->Send(rtvalue.toStyledString(), MSG_IDS::ID_NOTIFY_TEXT_CHAT_MSG_REQ);
+		}
+		return;
+	}
+
+	// recver 在其它服务器，则通过 gRPC 将请求消息转发给对应的服务器
+	TextChatMsgReq text_msg_req;
+	text_msg_req.set_fromuid(uid);
+	text_msg_req.set_touid(touid);
+	for (const auto& txt_obj : arrays) 
+	{
+		auto content = txt_obj["content"].asString();
+		auto msgid = txt_obj["msgid"].asString();
+		std::cout << "content is " << content << std::endl;
+		std::cout << "msgid is " << msgid << std::endl;
+		auto* text_msg = text_msg_req.add_textmsgs();
+		text_msg->set_msgid(msgid);
+		text_msg->set_msgcontent(content);
+	}
+	// 发送通知
+	ChatGrpcClient::GetInstance()->NotifyTextChatMsg(to_ip, text_msg_req, rtvalue);
+	return;
+}
+
 
 /**
  * .
@@ -178,7 +482,6 @@ void LogicSystem::_LoginHandler(std::shared_ptr<CSession> session, uint16_t msg_
  * \param user_info
  * \return 
  */
-
 bool LogicSystem::_GetBaseInfo(const std::string& base_key, int uid, std::shared_ptr<UserInfo>& user_info)
 {
 	// 优先从 redis 中查询用户信息(JSON格式的字符串)
@@ -215,11 +518,81 @@ bool LogicSystem::_GetBaseInfo(const std::string& base_key, int uid, std::shared
 		redis_root["name"] = user_info->name;
 		redis_root["email"] = user_info->email;
 		redis_root["nickname"] = user_info->nickname;
-		redis_root["desc"] = user_info->desc;
+		redis_root["description"] = user_info->desc;
 		redis_root["gender"] = user_info->gender;
 		redis_root["icon"] = user_info->icon;
 		RedisMgr::GetInstance()->Set(base_key, redis_root.toStyledString());
 	}
-
 	return true;
+}
+
+/// <summary>
+/// 从数据库中查询用户的基本信息，并以 JSON 格式写入 root
+/// </summary>
+/// <param name="uid">uid</param>
+/// <param name="root">传出参数</param>
+bool LogicSystem::_GetUserByUID(int uid, Json::Value& root)
+{
+	root["error"] = ErrorCodes::SUCCESS;
+	// 优先从 redis 中查询用户信息
+	std::string info_str;
+	if (RedisMgr::GetInstance()->Get(USER_BASE_INFO + std::to_string(uid), info_str))
+	{
+		Json::Value src_root;
+		Json::Reader reader;
+		reader.parse(info_str, src_root);
+		// 返回数据
+		root["uid"] = src_root["uid"].asInt();
+		root["gender"] = src_root["gender"].asInt();
+		root["name"] = src_root["name"].asString();
+		root["nickname"] = src_root["nickname"].asString();
+		root["passwd"] = src_root["passwd"].asString();
+		root["email"] = src_root["email"].asString();
+		root["desc"] = src_root["desc"].asString();
+		root["icon"] = src_root["icon"].asString();
+		std::cout << info_str << std::endl;
+		return true;
+	}
+
+	// redis 中没有则查询 mysql
+	std::shared_ptr<UserInfo> user_info = nullptr;
+	user_info = MysqlMgr::GetInstance()->GetUser(uid);
+	if (user_info == nullptr)
+	{
+		root["error"] = ErrorCodes::UID_INVALID;
+		return false;
+	}
+	// 将 mysql 中的内容写入 redis 缓存
+	Json::Value redis_root;
+	redis_root["uid"] = user_info->uid;
+	redis_root["passwd"] = user_info->passwd;
+	redis_root["name"] = user_info->name;
+	redis_root["email"] = user_info->email;
+	redis_root["nickname"] = user_info->nickname;
+	redis_root["desc"] = user_info->desc;
+	redis_root["gender"] = user_info->gender;
+	redis_root["icon"] = user_info->icon;
+	RedisMgr::GetInstance()->Set(USER_BASE_INFO + std::to_string(uid), redis_root.toStyledString());
+
+	// 返回数据
+	root["uid"] = user_info->uid;
+	root["gender"] = user_info->gender;
+	root["name"] = user_info->name;
+	root["nickname"] = user_info->nickname;
+	root["passwd"] = user_info->passwd;
+	root["email"] = user_info->email;
+	root["desc"] = user_info->desc;
+	root["icon"] = user_info->icon;
+	return true;
+}
+
+// 从 mysql 获取好友申请列表
+bool LogicSystem::_GetFriendApplyInfo(int touid, std::vector<std::shared_ptr<ApplyInfo>>& list, int begin, int limit)
+{
+	return MysqlMgr::GetInstance()->GetApplyList(touid, list, begin, limit);
+}
+
+bool LogicSystem::_GetFriendList(int self_id, std::vector<std::shared_ptr<UserInfo>>& user_list)
+{
+	return MysqlMgr::GetInstance()->GetFriendList(self_id, user_list);
 }

@@ -14,7 +14,7 @@ namespace utils
      * \param delimiter 分隔符
      * \return 以 vector 返回切分好的字符串
      */
-    std::vector<std::string> splitStrByDelimiter(const std::string& input, const char delimiter = ',')
+    inline std::vector<std::string> splitStrByDelimiter(const std::string& input, const char delimiter = ',')
     {
         std::vector<std::string> result; // 用于存储切分后的子字符串
         std::stringstream ss(input);     // 将输入字符串转换为字符串流
@@ -28,5 +28,18 @@ namespace utils
         }
 
         return result; // 返回切分后的结果
+    }
+
+
+    /**
+     * 判断一个字符串是否由纯数字组成.
+     * 
+     * \param str   待判断的字符串
+     * \return 
+     */
+    inline bool isDigits(const std::string& str) {
+        return !str.empty() && std::all_of(str.begin(), str.end(), [](char c) {
+            return std::isdigit(c);
+            });
     }
 }

@@ -28,7 +28,7 @@ private:
 	
 private:
 	std::mutex _session_mtx;
-	// uid 和 session 的映射
+	// uid 和 session 的映射，存储了本服务器上登录的用户
 	std::unordered_map<int, std::shared_ptr<CSession>> _uid_to_session;	// 对该变量的操作必须加锁
 };
 

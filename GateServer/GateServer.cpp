@@ -10,7 +10,7 @@ int main()
 		unsigned short port = static_cast<unsigned short> (8080);
 		// 创建IO上下文，1表示工作线程数量
 		net::io_context ioc{ 1 };
-		// 设置信号集
+		// 设置信号集（中断信号：用户中断、系统或其它进程中断）
 		boost::asio::signal_set signals(ioc, SIGINT, SIGTERM);
 		// 异步等待信号
 		signals.async_wait([&ioc](const boost::system::error_code& ec, int signal_number) {

@@ -8,6 +8,7 @@
 #pragma once
 #include <cstdint>
 #include <map>
+#include <vector>
 #include <functional>
 #include "CSession.h"
 #include "Singleton.hpp"
@@ -26,12 +27,16 @@ public:
 
 private:
 	LogicSystem();
-
 	void _DealMsg();
+
 	void _RegisterCallback();
 	void _LoginHandler(std::shared_ptr<CSession> session, uint16_t msg_id, const std::string& msg_data);
+	void _SearchInfo(std::shared_ptr<CSession> session, const short& msg_id, const std::string& msg_data);
+	void _AddFriendApply(std::shared_ptr<CSession> session, const short& msg_id, const std::string& msg_data);
 
 	bool _GetBaseInfo(const std::string& base_key, int uid, std::shared_ptr<UserInfo>& user_info);
+	bool _GetUserByUID(int uid, Json::Value& root);
+	bool _GetFriendApplyInfo(int touid, std::vector<std::shared_ptr<ApplyInfo>>& list, int begin = 0, int limit = 10);
 
 private:
 	bool _b_stop;

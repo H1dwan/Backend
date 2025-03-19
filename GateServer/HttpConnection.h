@@ -2,7 +2,9 @@
 
 #include "const.h"
 
-
+/// <summary>
+/// HTTP连接处理类，包含了处理请求、解析参数、管理连接状态和超时等功能（利用了beast库）
+/// </summary>
 class HttpConnection : public std::enable_shared_from_this<HttpConnection>
 {
 	friend class LogicSystem;

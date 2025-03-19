@@ -1,10 +1,10 @@
 #include "MysqlDAO.h"
-#include "ConfigMgr.h"
 #include <jdbc/mysql_driver.h>
 #include <jdbc/cppconn/prepared_statement.h>
 #include <jdbc/cppconn/resultset.h>
 #include <jdbc/cppconn/statement.h>
 #include <jdbc/cppconn/exception.h>
+#include "ConfigMgr.h"
 
 
 MysqlPool::MysqlPool(const std::string& url, const std::string& user, const std::string& passwd, 
@@ -337,6 +337,53 @@ bool MysqlDAO::CheckPwd(const std::string& email, const std::string& pwd, UserIn
 }
 
 
+/**
+ * 根据用户的 NAME 查询到其对应的 UID.
+ * 
+ * \param name 用户名（唯一）
+ * \return	用户ID（唯一）
+ */
+int MysqlDAO::GetUIDByName(const std::string& name)
+{
+	auto conn = _pool->getConnection();
+	if (conn == nullptr)
+	{
+		return 0;
+	}
+
+	Defer defer([this, &conn]() {
+		_pool->returnConnection(std::move(conn));
+		});
+
+	try
+	{
+		// 准备查询语句
+		std::unique_ptr<sql::PreparedStatement> pstmt(conn->_conn->prepareStatement("SELECT uid FROM user"
+			" WHERE name = ?"));
+		// 绑定参数
+		pstmt->setString(1, name);
+		// 执行查询
+		std::unique_ptr<sql::ResultSet> res(pstmt->executeQuery());
+		// 遍历结果集
+		int uid = 0;
+		while (res->next())
+		{
+			uid = res->getInt("uid");
+			// 输出查询到的 uid
+			std::cout << "user " << name << "'s uid is " << std::endl;
+			break;
+		}
+		return uid;
+	}
+	catch (const sql::SQLException& e)
+	{
+		std::cerr << "SQLException: " << e.what();
+		std::cerr << " (MySQL error code: " << e.getErrorCode();
+		std::cerr << ", SQLState: " << e.getSQLState() << " )" << std::endl;
+		return 0;
+	}
+}
+
 /// <summary>
 /// 根据 uid 从 mysql 数据库查询用户的基本信息 UserInfo
 /// </summary>
@@ -367,12 +414,11 @@ std::shared_ptr<UserInfo> MysqlDAO::GetUser(int uid)
 		{
 			user_info.reset(new UserInfo);
 			user_info->uid = uid;
-			//user_info->gender = res->getInt("gender");
-			user_info->gender = 0;
+			user_info->gender = res->getInt("gender");
 			user_info->name = res->getString("name");
 			user_info->email = res->getString("email");
 			user_info->passwd = res->getString("passwd");
-			user_info->nickname = res->getString("nick");
+			user_info->nickname = res->getString("nickname");
 			user_info->desc = res->getString("description");
 			user_info->icon = res->getString("icon");
 			break;
@@ -385,5 +431,234 @@ std::shared_ptr<UserInfo> MysqlDAO::GetUser(int uid)
 		std::cerr << " (MySQL error code: " << e.getErrorCode();
 		std::cerr << ", SQLState: " << e.getSQLState() << " )" << std::endl;
 		return nullptr;
+	}
+}
+
+/// <summary>
+/// 向数据库中插入好友请求数据
+/// </summary>
+/// <param name="from"> sender UID </param>
+/// <param name="to"> recver UID </param>
+/// <returns></returns>
+bool MysqlDAO::AddFriendApply(const int& from, const int& to)
+{
+	auto conn = _pool->getConnection();
+	if (conn == nullptr)
+	{
+		return false;
+	}
+
+	Defer defer([this, &conn]() {
+		_pool->returnConnection(std::move(conn));
+		});
+
+	try
+	{
+		// 准备SQL语句
+		std::unique_ptr<sql::PreparedStatement> pstmt(conn->_conn->prepareStatement("INSERT INTO friend_apply "
+			"(from_uid, to_uid) values (?,?) ON DUPLICATE KEY UPDATE from_uid = from_uid, to_uid = to_uid"));
+		pstmt->setInt(1, from);
+		pstmt->setInt(2, to);
+		// 执行SQL语句
+		int row_affected = pstmt->executeUpdate();
+		return row_affected > 0;
+	}
+	catch (const sql::SQLException& e)
+	{
+		std::cerr << "SQLException: " << e.what();
+		std::cerr << " (MySQL error code: " << e.getErrorCode();
+		std::cerr << ", SQLState: " << e.getSQLState() << " )" << std::endl;
+		return false;
+	}
+}
+
+bool MysqlDAO::AuthFriendApply(const int& from, const int& to)
+{
+	auto conn = _pool->getConnection();
+	if (conn == nullptr)
+	{
+		return false;
+	}
+
+	Defer defer([this, &conn]() {
+		_pool->returnConnection(std::move(conn));
+		});
+
+	try
+	{
+		// 准备SQL语句
+		std::unique_ptr<sql::PreparedStatement> pstmt(conn->_conn->prepareStatement("UPDATE friend_apply "
+			"SET status = 1 WHERE from_uid = ? AND to_uid = ?"));
+		pstmt->setInt(1, to);
+		pstmt->setInt(2, from);
+		// 执行SQL语句
+		int row_affected = pstmt->executeUpdate();
+		return row_affected > 0;
+	}
+	catch (const sql::SQLException& e)
+	{
+		std::cerr << "SQLException: " << e.what();
+		std::cerr << " (MySQL error code: " << e.getErrorCode();
+		std::cerr << ", SQLState: " << e.getSQLState() << " )" << std::endl;
+		return false;
+	}
+}
+
+/// <summary>
+/// 在数据库中添加双向的好友关系记录
+/// </summary>
+bool MysqlDAO::AddFriend(const int& from, const int& to, std::string back_name)
+{
+	auto conn = _pool->getConnection();
+	if (conn == nullptr)
+	{
+		return false;
+	}
+
+	Defer defer([this, &conn]() {
+		_pool->returnConnection(std::move(conn));
+		});
+
+	try
+	{
+		conn->_conn->setAutoCommit(false);
+		// 准备SQL语句
+		std::unique_ptr<sql::PreparedStatement> pstmt(conn->_conn->prepareStatement("INSERT IGNORE INTO "
+		"friend(self_id, friend_id, back) VALUES (?, ?, ?)"));
+		pstmt->setInt(1, from);
+		pstmt->setInt(2, to);
+		pstmt->setString(3, back_name);
+		// 执行SQL语句
+		int row_affected = pstmt->executeUpdate();
+		if (row_affected < 0)
+		{
+			conn->_conn->rollback();
+			return false;
+		}
+		// 好友是双向的
+		std::unique_ptr<sql::PreparedStatement> pstmt2(conn->_conn->prepareStatement("INSERT IGNORE INTO "
+			"friend(self_id, friend_id, back) VALUES (?, ?, ?)"));
+		pstmt2->setInt(1, to);
+		pstmt2->setInt(2, from);
+		pstmt2->setString(3, "");
+		row_affected = pstmt2->executeUpdate();
+		if (row_affected < 0)
+		{
+			conn->_conn->rollback();
+			return false;
+		}
+		conn->_conn->commit();
+		std::cout << "addfriend insert friends success" << std::endl;
+		return true;
+	}
+	catch (const sql::SQLException& e)
+	{
+		std::cerr << "SQLException: " << e.what();
+		std::cerr << " (MySQL error code: " << e.getErrorCode();
+		std::cerr << ", SQLState: " << e.getSQLState() << " )" << std::endl;
+		return false;
+	}
+}
+
+/// <summary>
+/// 从 MySQL 数据库中获取指定用户（touid）收到的好友申请列表
+/// </summary>
+/// <param name="touid"></param>
+/// <param name="apply_list">传出参数</param>
+/// <param name="begin">上次查询的最后一条记录的 id</param>
+/// <param name="limit">每次查询返回的记录数量</param>
+/// <returns></returns>
+bool MysqlDAO::GetApplyList(int touid, std::vector<std::shared_ptr<ApplyInfo>>& apply_list, int begin, int limit)
+{
+	auto conn = _pool->getConnection();
+	if (conn == nullptr)
+	{
+		return false;
+	}
+
+	Defer defer([this, &conn]() {
+		_pool->returnConnection(std::move(conn));
+		});
+
+	try
+	{
+		// 准备查询SQL语句
+		std::unique_ptr<sql::PreparedStatement> pstmt(
+			conn->_conn->prepareStatement(
+				"SELECT apply.from_uid, "
+				"apply.status, user.name, user.nickname, user.gender "
+				"FROM friend_apply as apply "
+				"JOIN user ON apply.from_uid = user.uid "
+				"WHERE apply.to_uid = ? AND apply.id > ? "
+				"ORDER BY apply.id ASC LIMIT ?"
+			)
+		);
+		pstmt->setInt(1, touid);
+		pstmt->setInt(2, begin);
+		pstmt->setInt(3, limit);
+		// 执行查询
+		std::unique_ptr<sql::ResultSet> res(pstmt->executeQuery());
+		// 遍历结果集
+		while (res->next())
+		{
+			auto uid = res->getInt("from_uid");
+			auto status = res->getInt("status");
+			auto gender = res->getInt("gender");
+			auto name = res->getString("name");
+			auto nick = res->getString("nickname");
+			apply_list.emplace_back(std::make_shared<ApplyInfo>(uid, gender, status, name, nick, "", "" ));
+		}
+		return true;
+	}
+	catch (const sql::SQLException& e)
+	{
+		std::cerr << "SQLException: " << e.what();
+		std::cerr << " (MySQL error code: " << e.getErrorCode();
+		std::cerr << ", SQLState: " << e.getSQLState() << " )" << std::endl;
+		return false;
+	}
+}
+
+bool MysqlDAO::GetFriendList(int self_id, std::vector<std::shared_ptr<UserInfo>>& user_info_list)
+{
+	auto conn = _pool->getConnection();
+	if (conn == nullptr)
+	{
+		return false;
+	}
+
+	Defer defer([this, &conn]() {
+		_pool->returnConnection(std::move(conn));
+		});
+
+	try
+	{
+		// 准备查询SQL语句
+		std::unique_ptr<sql::PreparedStatement> pstmt(
+			conn->_conn->prepareStatement("SELECT * FROM friend WHERE self_id = ?"));
+		pstmt->setInt(1, self_id);
+		// 执行查询
+		std::unique_ptr<sql::ResultSet> res(pstmt->executeQuery());
+		// 遍历结果集 
+		while (res->next())
+		{
+			auto friend_id = res->getInt("friend_id");
+			auto backname = res->getString("back");
+			auto user_info = GetUser(friend_id);
+			if (user_info == nullptr)
+			{
+				continue;
+			}
+			user_info->back = user_info->name;
+			user_info_list.push_back(user_info);
+		}
+		return true;
+	}
+	catch (const sql::SQLException& e)
+	{
+		std::cerr << "SQLException: " << e.what();
+		std::cerr << " (MySQL error code: " << e.getErrorCode();
+		std::cerr << ", SQLState: " << e.getSQLState() << " )" << std::endl;
+		return false;
 	}
 }

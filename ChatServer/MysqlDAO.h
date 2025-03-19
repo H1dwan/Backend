@@ -1,8 +1,8 @@
 #pragma once
+#include <vector>
 #include <jdbc/mysql_connection.h>
 #include "const.h"
 #include "data.h"
-
 
 // 对 sql::Connection 的一层封装
 struct SqlConnection
@@ -53,7 +53,15 @@ public:
 	bool UpdatePwd(const std::string& name, const std::string& new_pwd);
 	bool CheckPwd(const std::string& email, const std::string& pwd, struct UserInfo& user_info);
 
+	int GetUIDByName(const std::string& name);
 	std::shared_ptr<UserInfo> GetUser(int uid);
+
+	bool AddFriendApply(const int& from, const int& to);
+	bool AuthFriendApply(const int& from, const int& to);
+	bool AddFriend(const int& from, const int& to, std::string back_name);
+
+	bool GetApplyList(int touid, std::vector<std::shared_ptr<ApplyInfo>>& apply_list, int begin, int limit);
+	bool GetFriendList(int self_id, std::vector<std::shared_ptr<UserInfo>>& user_info_list);
 
 private:
 	std::unique_ptr<MysqlPool> _pool;

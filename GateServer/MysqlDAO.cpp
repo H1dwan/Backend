@@ -266,7 +266,7 @@ int MysqlDAO::RegUserTransaction(const std::string& name, const std::string& ema
 			return -1;
 		}
 
-		std::unique_ptr<sql::PreparedStatement> pstmt_insert(conn->_conn->prepareStatement("INSERT INTO user (uid, name, email, passwd, nick, icon, description, back)"
+		std::unique_ptr<sql::PreparedStatement> pstmt_insert(conn->_conn->prepareStatement("INSERT INTO user (uid, name, email, passwd, nickname, icon, description, back)"
 			" VALUES (?, ?, ?, ?, ?, ?, ?, ?)"));
 		pstmt_insert->setInt(1, newId);
 		pstmt_insert->setString(2, name);

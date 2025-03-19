@@ -1,4 +1,5 @@
 #pragma once
+#include <vector>
 #include <jdbc/mysql_connection.h>
 #include "const.h"
 #include "data.h"
@@ -53,7 +54,12 @@ public:
 	bool UpdatePwd(const std::string& name, const std::string& new_pwd);
 	bool CheckPwd(const std::string& email, const std::string& pwd, struct UserInfo& user_info);
 
+	int GetUIDByName(const std::string& name);
 	std::shared_ptr<UserInfo> GetUser(int uid);
+
+	bool AddFriendApply(const int& from, const int& to);
+
+	bool GetApplyList(int touid, std::vector<std::shared_ptr<ApplyInfo>>& apply_list, int begin, int limit);
 
 private:
 	std::unique_ptr<MysqlPool> _pool;

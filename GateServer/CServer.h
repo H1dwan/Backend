@@ -1,4 +1,7 @@
 #pragma once
+/*
+* 网关服务器，用于监听并接受客户端的连接，处理登录和注册。
+*/
 
 #include "const.h"
 
@@ -11,7 +14,7 @@ public:
 	void Start();
 
 private:
-	tcp::acceptor _acceptor;	// 监听新连接
+	tcp::acceptor _acceptor;	// 用于监听新连接
 	net::io_context& _ioc;		// 用于事件循环的上下文(引用类型，初始化必须使用初始化列表)
 };
 

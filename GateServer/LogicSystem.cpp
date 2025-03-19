@@ -126,25 +126,25 @@ LogicSystem::LogicSystem()
 		std::string varify_code;	// 接收 redis 中保存的验证码
 
 		// redis 中找不到邮箱对应的验证码，则说明验证码已经过期了
-		if (!RedisMgr::GetInstance()->Get(CODE_PREFIX + src_root["email"].asString(), varify_code))
+		/*if (!RedisMgr::GetInstance()->Get(CODE_PREFIX + src_root["email"].asString(), varify_code))
 		{
 			std::cout << "get varify code expired" << std::endl;
 			root["error"] = ErrorCodes::VARIFY_CODE_EXPIRED;
 			std::string json_str = root.toStyledString();
 			beast::ostream(conn->_response.body()) << json_str;
 			return true;
-		}
+		}*/
 		std::cout << "find varify code!" << std::endl;
 
 		// redis 中的验证码与输入的验证码不一致
-		if (src_root["varifycode"].asString() != varify_code)
+		/*if (src_root["varifycode"].asString() != varify_code)
 		{
 			std::cout << "varify code error" << std::endl;
 			root["error"] = ErrorCodes::VARIFY_CODE_ERROR;
 			std::string json_str = root.toStyledString();
 			beast::ostream(conn->_response.body()) << json_str;
 			return true;
-		}
+		}*/
 		std::cout << "varify code correct!" << std::endl;
 
 		// 2. 密码和确认密码是否一致

@@ -1,6 +1,6 @@
 /*****************************************************************//**
  * \file   LogicSystem.h
- * \brief  
+ * \brief  逻辑层，处理客户端和ChatServer间的具体业务逻辑
  * 
  * \author 11361
  * \date   December 2024
@@ -8,6 +8,7 @@
 #pragma once
 #include <cstdint>
 #include <map>
+#include <vector>
 #include <functional>
 #include "CSession.h"
 #include "Singleton.hpp"
@@ -26,12 +27,19 @@ public:
 
 private:
 	LogicSystem();
-
 	void _DealMsg();
+
 	void _RegisterCallback();
 	void _LoginHandler(std::shared_ptr<CSession> session, uint16_t msg_id, const std::string& msg_data);
+	void _SearchInfo(std::shared_ptr<CSession> session, const short& msg_id, const std::string& msg_data);
+	void _AddFriendApply(std::shared_ptr<CSession> session, const short& msg_id, const std::string& msg_data);
+	void _AuthFriendApply(std::shared_ptr<CSession> session, const short& msg_id, const std::string& msg_data);
+	void _DealChatTextMsg(std::shared_ptr<CSession> session, const short& msg_id, const std::string& msg_data);
 
 	bool _GetBaseInfo(const std::string& base_key, int uid, std::shared_ptr<UserInfo>& user_info);
+	bool _GetUserByUID(int uid, Json::Value& root);
+	bool _GetFriendApplyInfo(int touid, std::vector<std::shared_ptr<ApplyInfo>>& list, int begin = 0, int limit = 10);
+	bool _GetFriendList(int self_id, std::vector<std::shared_ptr<UserInfo>>& user_list);
 
 private:
 	bool _b_stop;
