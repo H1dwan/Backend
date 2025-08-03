@@ -26,7 +26,7 @@ void LogicSystem::PostMsgToQue(std::shared_ptr<LogicNode> msg)
 {
 	std::unique_lock<std::mutex> lock(_mutex);
 	_msg_que.push(msg);
-	// ÓÉ0±äÎª1Ôò·¢ËÍÍ¨ÖªÐÅºÅ
+	// ï¿½ï¿½0ï¿½ï¿½Îª1ï¿½ï¿½ï¿½ï¿½Í¨Öªï¿½Åºï¿½
 	if (_msg_que.size() == 1)
 	{
 		lock.unlock();
@@ -35,7 +35,7 @@ void LogicSystem::PostMsgToQue(std::shared_ptr<LogicNode> msg)
 }
 
 /**
- * ÔÚ¹¤×÷Ïß³ÌÖÐÎÞÏÞÑ­»·µØ´ÓÏûÏ¢¶ÓÁÐÖÐÈ¡³öÏûÏ¢²¢µ÷ÓÃÏàÓ¦µÄ»Øµ÷º¯Êý½øÐÐ´¦Àí£¬Ö±µ½ _b_stop ±»ÉèÖÃÎª true.
+ * ï¿½Ú¹ï¿½ï¿½ï¿½ï¿½ß³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ñ­ï¿½ï¿½ï¿½Ø´ï¿½ï¿½ï¿½Ï¢ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½Ï¢ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ó¦ï¿½Ä»Øµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ð´ï¿½ï¿½ï¿½ï¿½Ö±ï¿½ï¿½ _b_stop ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Îª true.
  * 
  */
 void LogicSystem::_DealMsg()
@@ -44,13 +44,13 @@ void LogicSystem::_DealMsg()
 	{
 		std::unique_lock<std::mutex> lock(_mutex);
 
-		// ¶ÓÁÐÎª¿ÕÇÒ·þÎñÎ´Í£Ö¹£¬ÔòÓÃÌõ¼þ±äÁ¿×èÈûµÈ´ý²¢ÊÍ·ÅËø
+		// ï¿½ï¿½ï¿½ï¿½Îªï¿½ï¿½ï¿½Ò·ï¿½ï¿½ï¿½Î´Í£Ö¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È´ï¿½ï¿½ï¿½ï¿½Í·ï¿½ï¿½ï¿½
 		while (_msg_que.empty() && !_b_stop)
 		{
 			_cond.wait(lock);
 		}
 
-		// ¶ÓÁÐ²»Îª¿Õµ«·þÎñÍ£Ö¹£¬ÔòË³ÐòÖ´ÐÐËùÓÐ´ý´¦ÀíµÄÏûÏ¢£¬Ö´ÐÐÍêºóÍË³öÍâ²ãÑ­»·
+		// ï¿½ï¿½ï¿½Ð²ï¿½Îªï¿½Õµï¿½ï¿½ï¿½ï¿½ï¿½Í£Ö¹ï¿½ï¿½ï¿½ï¿½Ë³ï¿½ï¿½Ö´ï¿½ï¿½ï¿½ï¿½ï¿½Ð´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ï¢ï¿½ï¿½Ö´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ë³ï¿½ï¿½ï¿½ï¿½Ñ­ï¿½ï¿½
 		if (_b_stop)
 		{
 			while (!_msg_que.empty())
@@ -72,7 +72,7 @@ void LogicSystem::_DealMsg()
 			break;
 		}
 
-		// ¶ÓÁÐ²»Îª¿ÕÇÒ·þÎñÎ´Í£Ö¹£¬ÔòË³ÐòÖ´ÐÐ¶ÓÁÐÖÐµÄÃ¿¸öÏûÏ¢½Úµã
+		// ï¿½ï¿½ï¿½Ð²ï¿½Îªï¿½ï¿½ï¿½Ò·ï¿½ï¿½ï¿½Î´Í£Ö¹ï¿½ï¿½ï¿½ï¿½Ë³ï¿½ï¿½Ö´ï¿½Ð¶ï¿½ï¿½ï¿½ï¿½Ðµï¿½Ã¿ï¿½ï¿½ï¿½ï¿½Ï¢ï¿½Úµï¿½
 		auto msg_node = _msg_que.front();
 		auto msg_id = msg_node->_recv_node->GetMsgID();
 		std::cout << "recv_msg id  is " << msg_id << std::endl;
@@ -108,11 +108,11 @@ void LogicSystem::_RegisterCallback()
 }
 
 /// <summary>
-/// ´¦Àí¿Í»§¶ËµÄµÇÂ¼ÇëÇó
+/// ï¿½ï¿½ï¿½ï¿½Í»ï¿½ï¿½ËµÄµï¿½Â¼ï¿½ï¿½ï¿½ï¿½
 /// </summary>
 void LogicSystem::_LoginHandler(std::shared_ptr<CSession> session, uint16_t msg_id, const std::string& msg_data)
 {
-	// ½«×Ö½ÚÏûÏ¢½âÎöÎª JSON ¸ñÊ½
+	// ï¿½ï¿½ï¿½Ö½ï¿½ï¿½ï¿½Ï¢ï¿½ï¿½ï¿½ï¿½Îª JSON ï¿½ï¿½Ê½
 	Json::Value src_root;
 	Json::Reader reader;
 	reader.parse(msg_data, src_root);
@@ -120,14 +120,14 @@ void LogicSystem::_LoginHandler(std::shared_ptr<CSession> session, uint16_t msg_
 	auto token = src_root["token"].asString();
 	std::cout << "user login uid is  " << uid << " user token  is " << token << std::endl;
 
-	Json::Value root;	// ·µ»Ø¸ø¿Í»§¶ËµÄÏûÏ¢
-	// Ê¹ÓÃ defer À´ÊµÏÖÀë¿ª×÷ÓÃÓòºó×Ô¶¯·¢ËÍ
+	Json::Value root;	// ï¿½ï¿½ï¿½Ø¸ï¿½ï¿½Í»ï¿½ï¿½Ëµï¿½ï¿½ï¿½Ï¢
+	// Ê¹ï¿½ï¿½ defer ï¿½ï¿½Êµï¿½ï¿½ï¿½ë¿ªï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ô¶ï¿½ï¿½ï¿½ï¿½ï¿½
 	Defer defer([this, &root, session]() {
 		std::string return_str = root.toStyledString();
 		session->Send(return_str, MSG_IDS::MSG_CHAT_LOGIN_RSP);
 		});
 
-	// ´Ó redis »ñÈ¡ÓÃ»§ token ½øÐÐÑéÖ¤
+	// ï¿½ï¿½ redis ï¿½ï¿½È¡ï¿½Ã»ï¿½ token ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö¤
 	std::string token_key = USER_TOKEN_PREFIX + std::to_string(uid);
 	std::string token_value;
 	if (!RedisMgr::GetInstance()->Get(token_key, token_value))
@@ -141,16 +141,16 @@ void LogicSystem::_LoginHandler(std::shared_ptr<CSession> session, uint16_t msg_
 		return;
 	}
 	
-	// uid ÑéÖ¤
+	// uid ï¿½ï¿½Ö¤
 	std::string base_key = USER_BASE_INFO + std::to_string(uid);
 	auto user_info = std::make_shared<UserInfo>();
-	// TODO: ¸ÄÐ´ GetBaseInfo ÊµÏÖÍ³Ò» GetUserByUID
+	// TODO: ï¿½ï¿½Ð´ GetBaseInfo Êµï¿½ï¿½Í³Ò» GetUserByUID
 	if (!_GetBaseInfo(base_key, uid, user_info))
 	{
 		root["error"] = ErrorCodes::UID_INVALID;
 		return;
 	}
-	// ÑéÖ¤³É¹¦
+	// ï¿½ï¿½Ö¤ï¿½É¹ï¿½
 	root["error"] = ErrorCodes::SUCCESS;
 	root["uid"] = uid;
 	root["gender"] = user_info->gender;
@@ -161,7 +161,7 @@ void LogicSystem::_LoginHandler(std::shared_ptr<CSession> session, uint16_t msg_
 	root["desc"] = user_info->desc;
 	root["icon"] = user_info->icon;
 
-	// ´Ó mysql Êý¾Ý¿â»ñÈ¡ÉêÇëÁÐ±í
+	// ï¿½ï¿½ mysql ï¿½ï¿½ï¿½Ý¿ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½ï¿½Ð±ï¿½
 	std::vector<std::shared_ptr<ApplyInfo>> apply_list;
 	if (_GetFriendApplyInfo(uid, apply_list))
 	{
@@ -179,7 +179,7 @@ void LogicSystem::_LoginHandler(std::shared_ptr<CSession> session, uint16_t msg_
 		}
 	}
 
-	// »ñÈ¡ºÃÓÑÁÐ±í
+	// ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½ï¿½Ð±ï¿½
 	std::vector<std::shared_ptr<UserInfo>> friend_list;
 	if (_GetFriendList(uid, friend_list))
 	{
@@ -197,44 +197,44 @@ void LogicSystem::_LoginHandler(std::shared_ptr<CSession> session, uint16_t msg_
 		}
 	}
 
-	// ¸üÐÂ Redis ÖÐ ChatServer µÄµÇÂ¼ÊýÁ¿
+	// ï¿½ï¿½ï¿½ï¿½ Redis ï¿½ï¿½ ChatServer ï¿½Äµï¿½Â¼ï¿½ï¿½ï¿½ï¿½
 	std::string server_name = ConfigMgr::Inst()["SelfServer"]["NAME"];
-	auto rd_res = RedisMgr::GetInstance()->HGet(LOGIN_COUNT, server_name);	// ´Ó Redis ¶ÁÈ¡µÇÂ¼Êý
+	auto rd_res = RedisMgr::GetInstance()->HGet(LOGIN_COUNT, server_name);	// ï¿½ï¿½ Redis ï¿½ï¿½È¡ï¿½ï¿½Â¼ï¿½ï¿½
 	int count = rd_res.empty() ? 1 : std::stoi(rd_res) + 1;
-	RedisMgr::GetInstance()->HSet(LOGIN_COUNT, server_name, std::to_string(count));	// ¸üÐÂµÇÂ¼Êý
+	RedisMgr::GetInstance()->HSet(LOGIN_COUNT, server_name, std::to_string(count));	// ï¿½ï¿½ï¿½Âµï¿½Â¼ï¿½ï¿½
 
-	// ½« Session ºÍ ÓÃ»§UID°ó¶¨
+	// ï¿½ï¿½ Session ï¿½ï¿½ ï¿½Ã»ï¿½UIDï¿½ï¿½
 	session->SetUserUID(uid);
-	// ÎªÓÃ»§ÉèÖÃµÇÂ¼ip serverµÄÃû×Ö£¨ÀûÓÃuidÕÒµ½ÓÃ»§ËùÔÚ·þÎñÆ÷£©
+	// Îªï¿½Ã»ï¿½ï¿½ï¿½ï¿½Ãµï¿½Â¼ip serverï¿½ï¿½ï¿½ï¿½ï¿½Ö£ï¿½ï¿½ï¿½ï¿½ï¿½uidï¿½Òµï¿½ï¿½Ã»ï¿½ï¿½ï¿½ï¿½Ú·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 	std::string ipkey = USER_IP_PREFIX + std::to_string(uid);
 	RedisMgr::GetInstance()->Set(ipkey, server_name);
-	// uidºÍsession°ó¶¨¹ÜÀí, ·½±ãÒÔºóÌßÈË²Ù×÷
+	// uidï¿½ï¿½sessionï¿½ó¶¨¹ï¿½ï¿½ï¿½, ï¿½ï¿½ï¿½ï¿½ï¿½Ôºï¿½ï¿½ï¿½ï¿½Ë²ï¿½ï¿½ï¿½
 	UserMgr::GetInstance()->setUserSession(uid, session);
 }
 
 /// <summary>
-/// ´¦ÀíËÑË÷ÓÃ»§ÇëÇó
+/// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ã»ï¿½ï¿½ï¿½ï¿½ï¿½
 /// </summary>
 /// <param name="session"></param>
 /// <param name="msg_id"></param>
 /// <param name="msg_data"></param>
 void LogicSystem::_SearchInfo(std::shared_ptr<CSession> session, const short& msg_id, const std::string& msg_data)
 {
-	// ½«×Ö½ÚÏûÏ¢½âÎöÎª JSON ¸ñÊ½
+	// ï¿½ï¿½ï¿½Ö½ï¿½ï¿½ï¿½Ï¢ï¿½ï¿½ï¿½ï¿½Îª JSON ï¿½ï¿½Ê½
 	Json::Value src_root;
 	Json::Reader reader;
 	reader.parse(msg_data, src_root);
-	auto uid_str = src_root["uid"].asString();	// ¿ÉÄÜÊÇUID»òÕßÓÃ»§Ãûname
+	auto uid_str = src_root["uid"].asString();	// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½UIDï¿½ï¿½ï¿½ï¿½ï¿½Ã»ï¿½ï¿½ï¿½name
 	std::cout << "user SearchInfo uid is  " << uid_str << std::endl;
 
-	Json::Value root;	// ·µ»Ø¸ø¿Í»§¶ËµÄÏûÏ¢
-	// Ê¹ÓÃ defer À´ÊµÏÖÀë¿ª×÷ÓÃÓòºó×Ô¶¯·¢ËÍ
+	Json::Value root;	// ï¿½ï¿½ï¿½Ø¸ï¿½ï¿½Í»ï¿½ï¿½Ëµï¿½ï¿½ï¿½Ï¢
+	// Ê¹ï¿½ï¿½ defer ï¿½ï¿½Êµï¿½ï¿½ï¿½ë¿ªï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ô¶ï¿½ï¿½ï¿½ï¿½ï¿½
 	Defer defer([this, &root, session]() {
 		std::string return_str = root.toStyledString();
 		session->Send(return_str, MSG_IDS::ID_SEARCH_USER_RSP);
 		});
 
-	// ½« uid_str ×ª»»³É uid ½øÐÐ²éÑ¯
+	// ï¿½ï¿½ uid_str ×ªï¿½ï¿½ï¿½ï¿½ uid ï¿½ï¿½ï¿½Ð²ï¿½Ñ¯
 	auto uid = utils::isDigits(uid_str) ? std::stoi(uid_str)
 		: MysqlMgr::GetInstance()->GetUIDByName(uid_str);
 	_GetUserByUID(uid, root);
@@ -242,12 +242,12 @@ void LogicSystem::_SearchInfo(std::shared_ptr<CSession> session, const short& ms
 }
 
 /// <summary>
-/// ´¦Àí¿Í»§¶Ë·¢À´µÄÌí¼ÓºÃÓÑÇëÇó ID_ADD_FRIEND_REQ
-/// ¸ù¾ÝºÃÓÑËù´¦·þÎñÆ÷£¬¶Ô¸ÃÇëÇó½øÐÐ×ª·¢£¬
+/// ï¿½ï¿½ï¿½ï¿½Í»ï¿½ï¿½Ë·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Óºï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ID_ADD_FRIEND_REQ
+/// ï¿½ï¿½ï¿½Ýºï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ô¸ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½×ªï¿½ï¿½ï¿½ï¿½
 /// </summary>
 void LogicSystem::_AddFriendApply(std::shared_ptr<CSession> session, const short& msg_id, const std::string& msg_data)
 {
-	// ½«×Ö½ÚÏûÏ¢½âÎöÎª JSON ¸ñÊ½
+	// ï¿½ï¿½ï¿½Ö½ï¿½ï¿½ï¿½Ï¢ï¿½ï¿½ï¿½ï¿½Îª JSON ï¿½ï¿½Ê½
 	Json::Value src_root;
 	Json::Reader reader;
 	reader.parse(msg_data, src_root);
@@ -256,16 +256,16 @@ void LogicSystem::_AddFriendApply(std::shared_ptr<CSession> session, const short
 	auto applyname = src_root["applyname"].asString();
 	auto bakname = src_root["backname"].asString();
 
-	Json::Value root;	// ·µ»Ø¸ø¿Í»§¶ËµÄÏûÏ¢
+	Json::Value root;	// ï¿½ï¿½ï¿½Ø¸ï¿½ï¿½Í»ï¿½ï¿½Ëµï¿½ï¿½ï¿½Ï¢
 	root["error"] = ErrorCodes::SUCCESS;
 	Defer defer([this, &root, session]() {
 		std::string return_str = root.toStyledString();
 		session->Send(return_str, MSG_IDS::ID_ADD_FRIEND_RSP);
 		});
 
-	// ÏòÊý¾Ý¿âÖÐ²åÈëÌí¼ÓºÃÓÑµÄÌõÄ¿
+	// ï¿½ï¿½ï¿½ï¿½ï¿½Ý¿ï¿½ï¿½Ð²ï¿½ï¿½ï¿½ï¿½ï¿½Óºï¿½ï¿½Ñµï¿½ï¿½ï¿½Ä¿
 	MysqlMgr::GetInstance()->AddFriendApply(uid, touid);
-	// ²éÑ¯ redis ²éÕÒ touid ¶ÔÓ¦µÄ server ip
+	// ï¿½ï¿½Ñ¯ redis ï¿½ï¿½ï¿½ï¿½ touid ï¿½ï¿½Ó¦ï¿½ï¿½ server ip
 	std::string to_ip;
 	if (!RedisMgr::GetInstance()->Get(USER_IP_PREFIX + std::to_string(touid), to_ip))
 	{
@@ -280,11 +280,11 @@ void LogicSystem::_AddFriendApply(std::shared_ptr<CSession> session, const short
 	auto& cfg = ConfigMgr::Inst();
 	auto self_name = cfg["SelfServer"]["NAME"];
 
-	// recver ÔÚ±¾·þÎñÆ÷£¬ÔòÖ±½ÓÍ¨Öª¶Ô·½ÓÐÉêÇëÏûÏ¢
+	// recver ï¿½Ú±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö±ï¿½ï¿½Í¨Öªï¿½Ô·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ï¢
 	if (to_ip == self_name)
 	{
 		auto session = UserMgr::GetInstance()->getSession(touid);
-		// ÔÚÄÚ´æÖÐÔòÖ±½Ó·¢ËÍÍ¨Öª¶Ô·½
+		// ï¿½ï¿½ï¿½Ú´ï¿½ï¿½ï¿½ï¿½ï¿½Ö±ï¿½Ó·ï¿½ï¿½ï¿½Í¨Öªï¿½Ô·ï¿½
 		if (session)
 		{
 			Json::Value notify;
@@ -304,7 +304,7 @@ void LogicSystem::_AddFriendApply(std::shared_ptr<CSession> session, const short
 		return;
 	}
 
-	// recver ÔÚÆäËü·þÎñÆ÷£¬ÔòÍ¨¹ý gRPC ½«ÇëÇóÏûÏ¢×ª·¢¸ø¶ÔÓ¦µÄ·þÎñÆ÷
+	// recver ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Í¨ï¿½ï¿½ gRPC ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ï¢×ªï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ó¦ï¿½Ä·ï¿½ï¿½ï¿½ï¿½ï¿½
 	AddFriendReq add_req;
 	add_req.set_applyuid(uid);
 	add_req.set_touid(touid);
@@ -316,7 +316,7 @@ void LogicSystem::_AddFriendApply(std::shared_ptr<CSession> session, const short
 		add_req.set_nick(apply_info->nickname);
 		add_req.set_icon(apply_info->icon);
 	}
-	// ·¢ËÍÍ¨Öª
+	// ï¿½ï¿½ï¿½ï¿½Í¨Öª
 	ChatGrpcClient::GetInstance()->NotifyAddFriend(to_ip, add_req);
 	return;
 }
@@ -326,7 +326,7 @@ void LogicSystem::_AddFriendApply(std::shared_ptr<CSession> session, const short
 /// </summary>
 void LogicSystem::_AuthFriendApply(std::shared_ptr<CSession> session, const short& msg_id, const std::string& msg_data)
 {
-	// ½«×Ö½ÚÏûÏ¢½âÎöÎª JSON ¸ñÊ½
+	// ï¿½ï¿½ï¿½Ö½ï¿½ï¿½ï¿½Ï¢ï¿½ï¿½ï¿½ï¿½Îª JSON ï¿½ï¿½Ê½
 	Json::Value src_root;
 	Json::Reader reader;
 	reader.parse(msg_data, src_root);
@@ -335,14 +335,14 @@ void LogicSystem::_AuthFriendApply(std::shared_ptr<CSession> session, const shor
 	auto back_name = src_root["backname"].asString();
 	std::cout << "from " << uid << " auth friend to " << touid << std::endl;
 
-	Json::Value root;	// ·µ»Ø¸ø¿Í»§¶ËµÄÏûÏ¢
+	Json::Value root;	// ï¿½ï¿½ï¿½Ø¸ï¿½ï¿½Í»ï¿½ï¿½Ëµï¿½ï¿½ï¿½Ï¢
 	root["error"] = ErrorCodes::SUCCESS;
 	Defer defer([this, &root, session]() {
 		std::string return_str = root.toStyledString();
 		session->Send(return_str, MSG_IDS::ID_AUTH_FRIEND_RSP);
 		});
 
-	// ²éÕÒÓÃ»§ÐÅÏ¢
+	// ï¿½ï¿½ï¿½ï¿½ï¿½Ã»ï¿½ï¿½ï¿½Ï¢
 	auto user_info = std::make_shared<UserInfo>();
 	if (!_GetBaseInfo(USER_BASE_INFO + std::to_string(touid), touid, user_info))
 	{
@@ -355,14 +355,14 @@ void LogicSystem::_AuthFriendApply(std::shared_ptr<CSession> session, const shor
 	root["nickname"] = user_info->nickname;
 	root["icon"] = user_info->icon;
 
-	// ¸üÐÂÊý¾Ý¿âÖÐºÃÓÑÉêÇëµÄ×´Ì¬
+	// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ý¿ï¿½ï¿½Ðºï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½×´Ì¬
 	MysqlMgr::GetInstance()->AuthFriendApply(uid, touid);
-	// ¸üÐÂÊý¾Ý¿âÌí¼ÓºÃÓÑ
+	// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ý¿ï¿½ï¿½ï¿½Óºï¿½ï¿½ï¿½
 	MysqlMgr::GetInstance()->AddFriend(uid, touid, back_name);
 
-	// Í¨ÖªÁíÒ»·½¿Í»§¶Ë£¬ºÃÓÑÉêÇëÒÑÍ¨¹ý
+	// Í¨Öªï¿½ï¿½Ò»ï¿½ï¿½ï¿½Í»ï¿½ï¿½Ë£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Í¨ï¿½ï¿½
 	std::string to_ip;
-	// ²éÑ¯ redis ²éÕÒ touid ¶ÔÓ¦µÄ server ip
+	// ï¿½ï¿½Ñ¯ redis ï¿½ï¿½ï¿½ï¿½ touid ï¿½ï¿½Ó¦ï¿½ï¿½ server ip
 	if (!RedisMgr::GetInstance()->Get(USER_IP_PREFIX + std::to_string(touid), to_ip))	
 	{
 		root["error"] = ErrorCodes::UID_INVALID;
@@ -371,11 +371,11 @@ void LogicSystem::_AuthFriendApply(std::shared_ptr<CSession> session, const shor
 	}
 	auto& cfg = ConfigMgr::Inst();
 	auto self_name = cfg["SelfServer"]["NAME"];
-	// recver ÔÚ±¾·þÎñÆ÷£¬ÔòÖ±½ÓÍ¨Öª¶Ô·½ÓÐÉêÇëÏûÏ¢
+	// recver ï¿½Ú±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö±ï¿½ï¿½Í¨Öªï¿½Ô·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ï¢
 	if (to_ip == self_name)
 	{
 		auto session = UserMgr::GetInstance()->getSession(touid);
-		// ÔÚÄÚ´æÖÐÔòÖ±½Ó·¢ËÍÍ¨Öª¶Ô·½
+		// ï¿½ï¿½ï¿½Ú´ï¿½ï¿½ï¿½ï¿½ï¿½Ö±ï¿½Ó·ï¿½ï¿½ï¿½Í¨Öªï¿½Ô·ï¿½
 		if (session)
 		{
 			Json::Value notify;
@@ -396,24 +396,24 @@ void LogicSystem::_AuthFriendApply(std::shared_ptr<CSession> session, const shor
 		return;
 	}
 
-	// recver ÔÚÆäËü·þÎñÆ÷£¬ÔòÍ¨¹ý gRPC ½«ÇëÇóÏûÏ¢×ª·¢¸ø¶ÔÓ¦µÄ·þÎñÆ÷
+	// recver ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Í¨ï¿½ï¿½ gRPC ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ï¢×ªï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ó¦ï¿½Ä·ï¿½ï¿½ï¿½ï¿½ï¿½
 	AuthFriendReq auth_req;
 	auth_req.set_fromuid(uid);
 	auth_req.set_touid(touid);
-	// ·¢ËÍÍ¨Öª
+	// ï¿½ï¿½ï¿½ï¿½Í¨Öª
 	ChatGrpcClient::GetInstance()->NotifyAuthFriend(to_ip, auth_req);
 	return;
 }
 
 /// <summary>
-/// ´¦Àí text ÏûÏ¢µÄ×ª·¢
+/// ï¿½ï¿½ï¿½ï¿½ text ï¿½ï¿½Ï¢ï¿½ï¿½×ªï¿½ï¿½
 /// </summary>
 /// <param name="session"></param>
 /// <param name="msg_id"></param>
 /// <param name="msg_data"></param>
 void LogicSystem::_DealChatTextMsg(std::shared_ptr<CSession> session, const short& msg_id, const std::string& msg_data)
 {
-	// ½«×Ö½ÚÏûÏ¢½âÎöÎª JSON ¸ñÊ½
+	// ï¿½ï¿½ï¿½Ö½ï¿½ï¿½ï¿½Ï¢ï¿½ï¿½ï¿½ï¿½Îª JSON ï¿½ï¿½Ê½
 	Json::Value src_root;
 	Json::Reader reader;
 	reader.parse(msg_data, src_root);
@@ -433,7 +433,7 @@ void LogicSystem::_DealChatTextMsg(std::shared_ptr<CSession> session, const shor
 
 
 	std::string to_ip;
-	// ²éÑ¯ redis ²éÕÒ touid ¶ÔÓ¦µÄ server ip
+	// ï¿½ï¿½Ñ¯ redis ï¿½ï¿½ï¿½ï¿½ touid ï¿½ï¿½Ó¦ï¿½ï¿½ server ip
 	if (!RedisMgr::GetInstance()->Get(USER_IP_PREFIX + std::to_string(touid), to_ip))
 	{
 		rtvalue["error"] = ErrorCodes::UID_INVALID;
@@ -442,11 +442,11 @@ void LogicSystem::_DealChatTextMsg(std::shared_ptr<CSession> session, const shor
 	}
 	auto& cfg = ConfigMgr::Inst();
 	auto self_name = cfg["SelfServer"]["NAME"];
-	// recver ÔÚ±¾·þÎñÆ÷£¬ÔòÖ±½ÓÍ¨Öª¶Ô·½ÓÐÉêÇëÏûÏ¢
+	// recver ï¿½Ú±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö±ï¿½ï¿½Í¨Öªï¿½Ô·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ï¢
 	if (to_ip == self_name)
 	{
 		auto session = UserMgr::GetInstance()->getSession(touid);
-		// ÔÚÄÚ´æÖÐÔòÖ±½Ó·¢ËÍÍ¨Öª¶Ô·½
+		// ï¿½ï¿½ï¿½Ú´ï¿½ï¿½ï¿½ï¿½ï¿½Ö±ï¿½Ó·ï¿½ï¿½ï¿½Í¨Öªï¿½Ô·ï¿½
 		if (session)
 		{
 			session->Send(rtvalue.toStyledString(), MSG_IDS::ID_NOTIFY_TEXT_CHAT_MSG_REQ);
@@ -454,7 +454,7 @@ void LogicSystem::_DealChatTextMsg(std::shared_ptr<CSession> session, const shor
 		return;
 	}
 
-	// recver ÔÚÆäËü·þÎñÆ÷£¬ÔòÍ¨¹ý gRPC ½«ÇëÇóÏûÏ¢×ª·¢¸ø¶ÔÓ¦µÄ·þÎñÆ÷
+	// recver ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Í¨ï¿½ï¿½ gRPC ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ï¢×ªï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ó¦ï¿½Ä·ï¿½ï¿½ï¿½ï¿½ï¿½
 	TextChatMsgReq text_msg_req;
 	text_msg_req.set_fromuid(uid);
 	text_msg_req.set_touid(touid);
@@ -468,7 +468,7 @@ void LogicSystem::_DealChatTextMsg(std::shared_ptr<CSession> session, const shor
 		text_msg->set_msgid(msgid);
 		text_msg->set_msgcontent(content);
 	}
-	// ·¢ËÍÍ¨Öª
+	// ï¿½ï¿½ï¿½ï¿½Í¨Öª
 	ChatGrpcClient::GetInstance()->NotifyTextChatMsg(to_ip, text_msg_req, rtvalue);
 	return;
 }
@@ -484,7 +484,7 @@ void LogicSystem::_DealChatTextMsg(std::shared_ptr<CSession> session, const shor
  */
 bool LogicSystem::_GetBaseInfo(const std::string& base_key, int uid, std::shared_ptr<UserInfo>& user_info)
 {
-	// ÓÅÏÈ´Ó redis ÖÐ²éÑ¯ÓÃ»§ÐÅÏ¢(JSON¸ñÊ½µÄ×Ö·û´®)
+	// ï¿½ï¿½ï¿½È´ï¿½ redis ï¿½Ð²ï¿½Ñ¯ï¿½Ã»ï¿½ï¿½ï¿½Ï¢(JSONï¿½ï¿½Ê½ï¿½ï¿½ï¿½Ö·ï¿½ï¿½ï¿½)
 	std::string info_str;
 	if (RedisMgr::GetInstance()->Get(base_key, info_str))
 	{
@@ -501,7 +501,7 @@ bool LogicSystem::_GetBaseInfo(const std::string& base_key, int uid, std::shared
 		user_info->icon = root["icon"].asString();
 		std::cout << info_str << std::endl;
 	}
-	else	//redis ÖÐÃ»ÓÐÔò²éÑ¯ mysql
+	else	//redis ï¿½ï¿½Ã»ï¿½ï¿½ï¿½ï¿½ï¿½Ñ¯ mysql
 	{
 		std::shared_ptr<UserInfo> p_user_info = nullptr;
 		p_user_info = MysqlMgr::GetInstance()->GetUser(uid);
@@ -509,9 +509,9 @@ bool LogicSystem::_GetBaseInfo(const std::string& base_key, int uid, std::shared
 		{
 			return false;
 		}
-		// ½«Êý¾Ý´«³ö
+		// ï¿½ï¿½ï¿½ï¿½ï¿½Ý´ï¿½ï¿½ï¿½
 		user_info = p_user_info;
-		// ½« mysql ÖÐµÄÄÚÈÝÐ´Èë redis »º´æ
+		// ï¿½ï¿½ mysql ï¿½Ðµï¿½ï¿½ï¿½ï¿½ï¿½Ð´ï¿½ï¿½ redis ï¿½ï¿½ï¿½ï¿½
 		Json::Value redis_root;
 		redis_root["uid"] = uid;
 		redis_root["passwd"] = user_info->passwd;
@@ -527,21 +527,21 @@ bool LogicSystem::_GetBaseInfo(const std::string& base_key, int uid, std::shared
 }
 
 /// <summary>
-/// ´ÓÊý¾Ý¿âÖÐ²éÑ¯ÓÃ»§µÄ»ù±¾ÐÅÏ¢£¬²¢ÒÔ JSON ¸ñÊ½Ð´Èë root
+/// ï¿½ï¿½ï¿½ï¿½ï¿½Ý¿ï¿½ï¿½Ð²ï¿½Ñ¯ï¿½Ã»ï¿½ï¿½Ä»ï¿½ï¿½ï¿½ï¿½ï¿½Ï¢ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ JSON ï¿½ï¿½Ê½Ð´ï¿½ï¿½ root
 /// </summary>
 /// <param name="uid">uid</param>
-/// <param name="root">´«³ö²ÎÊý</param>
+/// <param name="root">ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½</param>
 bool LogicSystem::_GetUserByUID(int uid, Json::Value& root)
 {
 	root["error"] = ErrorCodes::SUCCESS;
-	// ÓÅÏÈ´Ó redis ÖÐ²éÑ¯ÓÃ»§ÐÅÏ¢
+	// ï¿½ï¿½ï¿½È´ï¿½ redis ï¿½Ð²ï¿½Ñ¯ï¿½Ã»ï¿½ï¿½ï¿½Ï¢
 	std::string info_str;
 	if (RedisMgr::GetInstance()->Get(USER_BASE_INFO + std::to_string(uid), info_str))
 	{
 		Json::Value src_root;
 		Json::Reader reader;
 		reader.parse(info_str, src_root);
-		// ·µ»ØÊý¾Ý
+		// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 		root["uid"] = src_root["uid"].asInt();
 		root["gender"] = src_root["gender"].asInt();
 		root["name"] = src_root["name"].asString();
@@ -554,7 +554,7 @@ bool LogicSystem::_GetUserByUID(int uid, Json::Value& root)
 		return true;
 	}
 
-	// redis ÖÐÃ»ÓÐÔò²éÑ¯ mysql
+	// redis ï¿½ï¿½Ã»ï¿½ï¿½ï¿½ï¿½ï¿½Ñ¯ mysql
 	std::shared_ptr<UserInfo> user_info = nullptr;
 	user_info = MysqlMgr::GetInstance()->GetUser(uid);
 	if (user_info == nullptr)
@@ -562,7 +562,7 @@ bool LogicSystem::_GetUserByUID(int uid, Json::Value& root)
 		root["error"] = ErrorCodes::UID_INVALID;
 		return false;
 	}
-	// ½« mysql ÖÐµÄÄÚÈÝÐ´Èë redis »º´æ
+	// ï¿½ï¿½ mysql ï¿½Ðµï¿½ï¿½ï¿½ï¿½ï¿½Ð´ï¿½ï¿½ redis ï¿½ï¿½ï¿½ï¿½
 	Json::Value redis_root;
 	redis_root["uid"] = user_info->uid;
 	redis_root["passwd"] = user_info->passwd;
@@ -574,7 +574,7 @@ bool LogicSystem::_GetUserByUID(int uid, Json::Value& root)
 	redis_root["icon"] = user_info->icon;
 	RedisMgr::GetInstance()->Set(USER_BASE_INFO + std::to_string(uid), redis_root.toStyledString());
 
-	// ·µ»ØÊý¾Ý
+	// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 	root["uid"] = user_info->uid;
 	root["gender"] = user_info->gender;
 	root["name"] = user_info->name;
@@ -586,7 +586,7 @@ bool LogicSystem::_GetUserByUID(int uid, Json::Value& root)
 	return true;
 }
 
-// ´Ó mysql »ñÈ¡ºÃÓÑÉêÇëÁÐ±í
+// ï¿½ï¿½ mysql ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ð±ï¿½
 bool LogicSystem::_GetFriendApplyInfo(int touid, std::vector<std::shared_ptr<ApplyInfo>>& list, int begin, int limit)
 {
 	return MysqlMgr::GetInstance()->GetApplyList(touid, list, begin, limit);

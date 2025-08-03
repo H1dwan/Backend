@@ -7,7 +7,7 @@ RedisMgr::RedisMgr()
     auto host = gCfgMgr["Redis"]["HOST"];
     auto port = gCfgMgr["Redis"]["PORT"];
     auto pwd = gCfgMgr["Redis"]["PASSWD"];
-    // ³õÊ¼»¯Á¬½Ó³Ø
+    // ï¿½ï¿½Ê¼ï¿½ï¿½ï¿½ï¿½ï¿½Ó³ï¿½
     this->_conn_pool.reset(new RedisConnPool(5, host.c_str(), atoi(port.c_str()), pwd.c_str()));
 }
 
@@ -17,10 +17,10 @@ RedisMgr::~RedisMgr()
 }
 
 
-// ´Ó Redis ÖÐ»ñÈ¡ key Ëù¶ÔÓ¦µÄ value (valueÊÇ´«³ö²ÎÊý)
+// ï¿½ï¿½ Redis ï¿½Ð»ï¿½È¡ key ï¿½ï¿½ï¿½ï¿½Ó¦ï¿½ï¿½ value (valueï¿½Ç´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½)
 bool RedisMgr::Get(const std::string& key, std::string& value)
 {
-    // ´ÓÁ¬½Ó³ØÖÐ»ñÈ¡Ò»¸öÁ¬½Ó
+    // ï¿½ï¿½ï¿½ï¿½ï¿½Ó³ï¿½ï¿½Ð»ï¿½È¡Ò»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     auto connect = this->_conn_pool->getConnection();
     if (connect == nullptr)
     {
@@ -29,7 +29,7 @@ bool RedisMgr::Get(const std::string& key, std::string& value)
     }
 
     auto reply = (redisReply*)redisCommand(connect, "GET %s", key.c_str());
-    // Èç¹û·µ»ØNULLÔòËµÃ÷Ö´ÐÐÊ§°Ü
+    // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½NULLï¿½ï¿½Ëµï¿½ï¿½Ö´ï¿½ï¿½Ê§ï¿½ï¿½
     if (reply == nullptr)
     {
         std::cout << "[ GET  " << key << " ] failed" << std::endl;
@@ -37,7 +37,7 @@ bool RedisMgr::Get(const std::string& key, std::string& value)
         this->_conn_pool->returnConnection(connect);
         return false;
     }
-    // Èç¹ûÖ´ÐÐÊ§°ÜÔòÊÍ·ÅÁ¬½Ó
+    // ï¿½ï¿½ï¿½Ö´ï¿½ï¿½Ê§ï¿½ï¿½ï¿½ï¿½ï¿½Í·ï¿½ï¿½ï¿½ï¿½ï¿½
     if (reply->type != REDIS_REPLY_STRING)
     {
         std::cout << "[ GET  " << key << " ] failed" << std::endl;
@@ -45,20 +45,20 @@ bool RedisMgr::Get(const std::string& key, std::string& value)
         this->_conn_pool->returnConnection(connect);
         return false;
     }
-    // Ö´ÐÐ³É¹¦£¬ÊÍ·Å redisCommand Ö´ÐÐºó·µ»ØµÄ redisReply ËùÕ¼ÓÃµÄÄÚ´æ
+    // Ö´ï¿½Ð³É¹ï¿½ï¿½ï¿½ï¿½Í·ï¿½ redisCommand Ö´ï¿½Ðºó·µ»Øµï¿½ redisReply ï¿½ï¿½Õ¼ï¿½Ãµï¿½ï¿½Ú´ï¿½
     value = reply->str;
     freeReplyObject(reply);
     std::cout << "Succeed to execute command [ GET " << key << "  ]" << std::endl;
 
-    // ·µ»¹Á¬½Ó
+    // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     this->_conn_pool->returnConnection(connect);
     return true;
 }
 
-// ÉèÖÃ Redis ÖÐ¶ÔÓ¦ key µÄ value
+// ï¿½ï¿½ï¿½ï¿½ Redis ï¿½Ð¶ï¿½Ó¦ key ï¿½ï¿½ value
 bool RedisMgr::Set(const std::string& key, const std::string& value)
 {
-    // ´ÓÁ¬½Ó³ØÖÐ»ñÈ¡Ò»¸öÁ¬½Ó
+    // ï¿½ï¿½ï¿½ï¿½ï¿½Ó³ï¿½ï¿½Ð»ï¿½È¡Ò»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     auto connect = this->_conn_pool->getConnection();
     if (connect == nullptr)
     {
@@ -67,7 +67,7 @@ bool RedisMgr::Set(const std::string& key, const std::string& value)
     }
 
     auto reply = (redisReply*)redisCommand(connect, "SET %s %s", key.c_str(), value.c_str());
-    // Èç¹û·µ»ØNULLÔòËµÃ÷Ö´ÐÐÊ§°Ü
+    // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½NULLï¿½ï¿½Ëµï¿½ï¿½Ö´ï¿½ï¿½Ê§ï¿½ï¿½
     if (reply == nullptr)
     {
         std::cout << "Execut command [ SET " << key << "  " << value << " ] failure !" << std::endl;
@@ -75,7 +75,7 @@ bool RedisMgr::Set(const std::string& key, const std::string& value)
         this->_conn_pool->returnConnection(connect);
         return false;
     }
-    // Èç¹ûÖ´ÐÐÊ§°ÜÔòÊÍ·ÅÁ¬½Ó
+    // ï¿½ï¿½ï¿½Ö´ï¿½ï¿½Ê§ï¿½ï¿½ï¿½ï¿½ï¿½Í·ï¿½ï¿½ï¿½ï¿½ï¿½
     if (!(reply->type == REDIS_REPLY_STATUS && 
         (strcmp(reply->str, "OK") == 0 || strcmp(reply->str, "ok") == 0)))
     {
@@ -84,19 +84,19 @@ bool RedisMgr::Set(const std::string& key, const std::string& value)
         this->_conn_pool->returnConnection(connect);
         return false;
     }
-    // Ö´ÐÐ³É¹¦£¬ÊÍ·Å redisCommand Ö´ÐÐºó·µ»ØµÄ redisReply ËùÕ¼ÓÃµÄÄÚ´æ
+    // Ö´ï¿½Ð³É¹ï¿½ï¿½ï¿½ï¿½Í·ï¿½ redisCommand Ö´ï¿½Ðºó·µ»Øµï¿½ redisReply ï¿½ï¿½Õ¼ï¿½Ãµï¿½ï¿½Ú´ï¿½
     freeReplyObject(reply);
     std::cout << "Execut command [ SET " << key << "  " << value << " ] success !" << std::endl;
 
-    // ·µ»¹Á¬½Ó
+    // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     this->_conn_pool->returnConnection(connect);
     return true;
 }
 
-// ×ó²à PUSH £¨Í·²å·¨£©
+// ï¿½ï¿½ï¿½ PUSH ï¿½ï¿½Í·ï¿½å·¨ï¿½ï¿½
 bool RedisMgr::LPush(const std::string& key, const std::string& value)
 {
-    // ´ÓÁ¬½Ó³ØÖÐ»ñÈ¡Ò»¸öÁ¬½Ó
+    // ï¿½ï¿½ï¿½ï¿½ï¿½Ó³ï¿½ï¿½Ð»ï¿½È¡Ò»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     auto connect = this->_conn_pool->getConnection();
     if (connect == nullptr)
     {
@@ -124,15 +124,15 @@ bool RedisMgr::LPush(const std::string& key, const std::string& value)
     std::cout << "Execut command [ LPUSH " << key << "  " << value << " ] success ! " << std::endl;
     freeReplyObject(reply);
 
-    // ·µ»¹Á¬½Ó
+    // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     this->_conn_pool->returnConnection(connect);
     return true;
 }
 
-// ×ó²à POP (valueÊÇ´«³ö²ÎÊý)
+// ï¿½ï¿½ï¿½ POP (valueï¿½Ç´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½)
 bool RedisMgr::LPop(const std::string& key, std::string& value)
 {
-    // ´ÓÁ¬½Ó³ØÖÐ»ñÈ¡Ò»¸öÁ¬½Ó
+    // ï¿½ï¿½ï¿½ï¿½ï¿½Ó³ï¿½ï¿½Ð»ï¿½È¡Ò»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     auto connect = this->_conn_pool->getConnection();
     if (connect == nullptr)
     {
@@ -154,15 +154,15 @@ bool RedisMgr::LPop(const std::string& key, std::string& value)
     std::cout << "Execut command [ LPOP " << key << " ] success ! " << std::endl;
     freeReplyObject(reply);
 
-    // ·µ»¹Á¬½Ó
+    // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     this->_conn_pool->returnConnection(connect);
     return true;
 }
 
-// ÓÒ²à PUSH £¨Î²²å·¨£©
+// ï¿½Ò²ï¿½ PUSH ï¿½ï¿½Î²ï¿½å·¨ï¿½ï¿½
 bool RedisMgr::RPush(const std::string& key, const std::string& value)
 {
-    // ´ÓÁ¬½Ó³ØÖÐ»ñÈ¡Ò»¸öÁ¬½Ó
+    // ï¿½ï¿½ï¿½ï¿½ï¿½Ó³ï¿½ï¿½Ð»ï¿½È¡Ò»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     auto connect = this->_conn_pool->getConnection();
     if (connect == nullptr)
     {
@@ -190,15 +190,15 @@ bool RedisMgr::RPush(const std::string& key, const std::string& value)
     std::cout << "Execut command [ RPUSH " << key << "  " << value << " ] success ! " << std::endl;
     freeReplyObject(reply);
 
-    // ·µ»¹Á¬½Ó
+    // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     this->_conn_pool->returnConnection(connect);
     return true;
 }
 
-// ÓÒ²à POP (valueÊÇ´«³ö²ÎÊý)
+// ï¿½Ò²ï¿½ POP (valueï¿½Ç´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½)
 bool RedisMgr::RPop(const std::string& key, std::string& value)
 {
-    // ´ÓÁ¬½Ó³ØÖÐ»ñÈ¡Ò»¸öÁ¬½Ó
+    // ï¿½ï¿½ï¿½ï¿½ï¿½Ó³ï¿½ï¿½Ð»ï¿½È¡Ò»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     auto connect = this->_conn_pool->getConnection();
     if (connect == nullptr)
     {
@@ -220,14 +220,14 @@ bool RedisMgr::RPop(const std::string& key, std::string& value)
     std::cout << "Execut command [ RPOP " << key << " ] success ! " << std::endl;
     freeReplyObject(reply);
 
-    // ·µ»¹Á¬½Ó
+    // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     this->_conn_pool->returnConnection(connect);
     return true;
 }
 
 bool RedisMgr::HSet(const std::string& key, const std::string& hkey, const std::string& value)
 {
-    // ´ÓÁ¬½Ó³ØÖÐ»ñÈ¡Ò»¸öÁ¬½Ó
+    // ï¿½ï¿½ï¿½ï¿½ï¿½Ó³ï¿½ï¿½Ð»ï¿½È¡Ò»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     auto connect = this->_conn_pool->getConnection();
     if (connect == nullptr)
     {
@@ -249,14 +249,14 @@ bool RedisMgr::HSet(const std::string& key, const std::string& hkey, const std::
         << std::endl;
     freeReplyObject(reply);
 
-    // ·µ»¹Á¬½Ó
+    // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     this->_conn_pool->returnConnection(connect);
     return true;
 }
 
 bool RedisMgr::HSet(const char* key, const char* hkey, const char* hvalue, size_t hvaluelen)
 {
-    // ´ÓÁ¬½Ó³ØÖÐ»ñÈ¡Ò»¸öÁ¬½Ó
+    // ï¿½ï¿½ï¿½ï¿½ï¿½Ó³ï¿½ï¿½Ð»ï¿½È¡Ò»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     auto connect = this->_conn_pool->getConnection();
     if (connect == nullptr)
     {
@@ -287,14 +287,14 @@ bool RedisMgr::HSet(const char* key, const char* hkey, const char* hvalue, size_
         << std::endl;
     freeReplyObject(reply);
 
-    // ·µ»¹Á¬½Ó
+    // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     this->_conn_pool->returnConnection(connect);
     return true;
 }
 
 std::string RedisMgr::HGet(const std::string& key, const std::string& hkey)
 {
-    // ´ÓÁ¬½Ó³ØÖÐ»ñÈ¡Ò»¸öÁ¬½Ó
+    // ï¿½ï¿½ï¿½ï¿½ï¿½Ó³ï¿½ï¿½Ð»ï¿½È¡Ò»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     auto connect = this->_conn_pool->getConnection();
     if (connect == nullptr)
     {
@@ -324,15 +324,15 @@ std::string RedisMgr::HGet(const std::string& key, const std::string& hkey)
     freeReplyObject(reply);
     std::cout << "Execut command [ HGet " << key << " " << hkey << " ] success ! " << std::endl;
 
-    // ·µ»¹Á¬½Ó
+    // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     this->_conn_pool->returnConnection(connect);
     return value;
 }
 
-// É¾³ýÄ³¸ö¼üÖµ¶Ô
+// É¾ï¿½ï¿½Ä³ï¿½ï¿½ï¿½ï¿½Öµï¿½ï¿½
 bool RedisMgr::Del(const std::string& key)
 {
-    // ´ÓÁ¬½Ó³ØÖÐ»ñÈ¡Ò»¸öÁ¬½Ó
+    // ï¿½ï¿½ï¿½ï¿½ï¿½Ó³ï¿½ï¿½Ð»ï¿½È¡Ò»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     auto connect = this->_conn_pool->getConnection();
     if (connect == nullptr)
     {
@@ -351,7 +351,7 @@ bool RedisMgr::Del(const std::string& key)
     std::cout << "Execut command [ Del " << key << " ] success ! " << std::endl;
     freeReplyObject(reply);
 
-    // ·µ»¹Á¬½Ó
+    // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     this->_conn_pool->returnConnection(connect);
     return true;
 }
@@ -383,10 +383,10 @@ bool RedisMgr::HDel(const std::string& key, const std::string& field)
     return success;
 }
 
-// ÅÐ¶Ï¼üÖµÊÇ·ñ´æÔÚ
+// ï¿½Ð¶Ï¼ï¿½Öµï¿½Ç·ï¿½ï¿½ï¿½ï¿½
 bool RedisMgr::ExistsKey(const std::string& key)
 {
-    // ´ÓÁ¬½Ó³ØÖÐ»ñÈ¡Ò»¸öÁ¬½Ó
+    // ï¿½ï¿½ï¿½ï¿½ï¿½Ó³ï¿½ï¿½Ð»ï¿½È¡Ò»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     auto connect = this->_conn_pool->getConnection();
     if (connect == nullptr)
     {
@@ -405,7 +405,7 @@ bool RedisMgr::ExistsKey(const std::string& key)
     std::cout << " Found [ Key " << key << " ] exists ! " << std::endl;
     freeReplyObject(reply);
 
-    // ·µ»¹Á¬½Ó
+    // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     this->_conn_pool->returnConnection(connect);
     return true;
 }
@@ -423,7 +423,7 @@ RedisConnPool::RedisConnPool(size_t poolsize, const char* host, int port, const 
     for (size_t i = 0; i < _poolsize; ++i)
     {
         auto* context = redisConnect(host, port);
-        // Á¬½ÓÊ§°Ü»ò³ö´í
+        // ï¿½ï¿½ï¿½ï¿½Ê§ï¿½Ü»ï¿½ï¿½ï¿½ï¿½
         if (context == nullptr || context->err != 0)
         {
             if (context != nullptr)
@@ -432,16 +432,16 @@ RedisConnPool::RedisConnPool(size_t poolsize, const char* host, int port, const 
         }
 
         auto* reply = (redisReply*)redisCommand(context, "AUTH %s", passwd);
-        // ÈÏÖ¤Ê§°Ü»ò³ö´í
+        // ï¿½ï¿½Ö¤Ê§ï¿½Ü»ï¿½ï¿½ï¿½ï¿½
         if (reply == nullptr || reply->type == REDIS_REPLY_ERROR)
         {
-            std::cout << "ÈÏÖ¤Ê§°Ü" << std::endl;
+            std::cout << " " << std::endl;
             freeReplyObject(reply);
             redisFree(context);
             continue;
         }
         freeReplyObject(reply);
-        std::cout << "ÈÏÖ¤³É¹¦" << std::endl;
+        std::cout << "ï¿½ï¿½Ö¤ï¿½É¹ï¿½" << std::endl;
         this->_connections.push(context);
     }
 }
@@ -468,7 +468,7 @@ redisContext* RedisConnPool::getConnection()
         }
         return !this->_connections.empty();
         });
-    // Èç¹ûÍ£Ö¹ÔòÖ±½Ó·µ»Ø¿ÕÖ¸Õë
+    // ï¿½ï¿½ï¿½Í£Ö¹ï¿½ï¿½Ö±ï¿½Ó·ï¿½ï¿½Ø¿ï¿½Ö¸ï¿½ï¿½
     if (this->_stop)
     {
         return nullptr;
@@ -481,7 +481,7 @@ redisContext* RedisConnPool::getConnection()
 void RedisConnPool::returnConnection(redisContext* context)
 {
     std::lock_guard<std::mutex> lock(this->_mutex);
-    // Èç¹ûÍ£Ö¹ÔòÖ±½Ó·µ»Ø
+    // ï¿½ï¿½ï¿½Í£Ö¹ï¿½ï¿½Ö±ï¿½Ó·ï¿½ï¿½ï¿½
     if (this->_stop)
     {
         return;
@@ -493,6 +493,6 @@ void RedisConnPool::returnConnection(redisContext* context)
 void RedisConnPool::Close()
 {
     this->_stop = true;
-    // Í¨ÖªËùÓÐ¹ÒÆðµÄÏß³Ì
+    // Í¨Öªï¿½ï¿½ï¿½Ð¹ï¿½ï¿½ï¿½ï¿½ï¿½ß³ï¿½
     this->_cond.notify_all();
 }

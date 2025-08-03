@@ -30,63 +30,63 @@ namespace net = boost::asio;            // from <boost/asio.hpp>
 using tcp = boost::asio::ip::tcp;       // from <boost/asio/ip/tcp.hpp>
 
 
-constexpr auto CODE_PREFIX = "le_code_";			// ÑéÖ¤ÂëÇ°×º
-constexpr auto USER_TOKEN_PREFIX = "le_utoken_";	// ÁÄÌì token Ç°×º
+constexpr auto CODE_PREFIX = "le_code_";			// ï¿½ï¿½Ö¤ï¿½ï¿½Ç°×º
+constexpr auto USER_TOKEN_PREFIX = "le_utoken_";	// ï¿½ï¿½ï¿½ï¿½ token Ç°×º
 constexpr auto USER_IP_PREFIX = "le_uip_";
-constexpr auto USER_BASE_INFO = "le_ubaseinfo_";	// ÓÃ»§»ù´¡ÐÅÏ¢Ç°×º
+constexpr auto USER_BASE_INFO = "le_ubaseinfo_";	// ï¿½Ã»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ï¢Ç°×º
 constexpr auto NAME_INFO = "le_nameinfo_";
-constexpr auto LOGIN_COUNT = "le_login_count";		// ²éÑ¯ redis ÖÐ ChatServer µÇÂ¼ÊýÁ¿µÄ¼üÖµ
+constexpr auto LOGIN_COUNT = "le_login_count";		// ï¿½ï¿½Ñ¯ redis ï¿½ï¿½ ChatServer ï¿½ï¿½Â¼ï¿½ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½Öµ
 
 
 constexpr auto MAX_LENGTH = 1024 * 2;	// 
-constexpr auto HEAD_TOTAL_LEN = 4;		// Í·²¿×Ü³¤¶È£¨tlv½á¹¹£©
-constexpr auto HEAD_ID_LEN = 2;			// Í·²¿ID³¤¶È£¨type£©
-constexpr auto HEAD_DATA_LEN = 2;		// Í·²¿Êý¾Ý³¤¶È£¨length£©
-constexpr auto MAX_RECVQUE = 10000;		// ½ÓÊÕ¶ÓÁÐ×î´ó³¤¶È
-constexpr auto MAX_SENDQUE = 1000;		// ·¢ËÍ¶ÓÁÐ×î´ó³¤¶È
+constexpr auto HEAD_TOTAL_LEN = 4;		// Í·ï¿½ï¿½ï¿½Ü³ï¿½ï¿½È£ï¿½tlvï¿½á¹¹ï¿½ï¿½
+constexpr auto HEAD_ID_LEN = 2;			// Í·ï¿½ï¿½IDï¿½ï¿½ï¿½È£ï¿½typeï¿½ï¿½
+constexpr auto HEAD_DATA_LEN = 2;		// Í·ï¿½ï¿½ï¿½ï¿½ï¿½Ý³ï¿½ï¿½È£ï¿½lengthï¿½ï¿½ï¿½ï¿½ï¿½É±ï¿½Ê¾ 64KB ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+constexpr auto MAX_RECVQUE = 10000;		// ï¿½ï¿½ï¿½Õ¶ï¿½ï¿½ï¿½ï¿½ï¿½ó³¤¶ï¿½
+constexpr auto MAX_SENDQUE = 1000;		// ï¿½ï¿½ï¿½Í¶ï¿½ï¿½ï¿½ï¿½ï¿½ó³¤¶ï¿½
 
 
-// ´íÎóÂë
+// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 enum ErrorCodes
 {
 	SUCCESS = 0,
-	ERROR_JSON = 1001,				// JSON½âÎöÊ§°Ü
-	RPC_FAILED = 1002,				// RPCÍ¨ÐÅÊ§°Ü
-	VARIFY_CODE_EXPIRED = 1003,		// ÑéÖ¤Âë¹ýÆÚ
-	VARIFY_CODE_ERROR = 1004,		// ÑéÖ¤Âë´íÎó
-	USER_EXIST = 1005,				// ÓÃ»§ÒÑ´æÔÚ
-	PASSWD_ERROR = 1006,			// ÃÜÂëÓëÈ·ÈÏÃÜÂë²»Ò»ÖÂ´íÎó
-	EMAIL_NOT_MATCH = 1007,			// ÓÊÏä²»Æ¥Åä
-	PASSWD_UPDATE_FAILED = 1008,	// ¸üÐÂÃÜÂëÊ§°Ü
-	PASSWD_INVALID = 1009,			// µÇÂ¼ÃÜÂë´íÎó
-	UID_INVALID = 1010,				// uid ·Ç·¨
-	TOKEN_INVALID = 1011,			// token ·Ç·¨
+	ERROR_JSON = 1001,				// JSONï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½
+	RPC_FAILED = 1002,				// RPCÍ¨ï¿½ï¿½Ê§ï¿½ï¿½
+	VARIFY_CODE_EXPIRED = 1003,		// ï¿½ï¿½Ö¤ï¿½ï¿½ï¿½ï¿½ï¿½
+	VARIFY_CODE_ERROR = 1004,		// ï¿½ï¿½Ö¤ï¿½ï¿½ï¿½ï¿½ï¿½
+	USER_EXIST = 1005,				// ï¿½Ã»ï¿½ï¿½Ñ´ï¿½ï¿½ï¿½
+	PASSWD_ERROR = 1006,			// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È·ï¿½ï¿½ï¿½ï¿½ï¿½ë²»Ò»ï¿½Â´ï¿½ï¿½ï¿½
+	EMAIL_NOT_MATCH = 1007,			// ï¿½ï¿½ï¿½ä²»Æ¥ï¿½ï¿½
+	PASSWD_UPDATE_FAILED = 1008,	// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê§ï¿½ï¿½
+	PASSWD_INVALID = 1009,			// ï¿½ï¿½Â¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+	UID_INVALID = 1010,				// uid ï¿½Ç·ï¿½
+	TOKEN_INVALID = 1011,			// token ï¿½Ç·ï¿½
 };
 
 enum MSG_IDS
 {
-	MSG_CHAT_LOGIN = 1005,				//ÓÃ»§µÇÂ½
-	MSG_CHAT_LOGIN_RSP = 1006,			//ÓÃ»§µÇÂ½»Ø°ü
-	ID_SEARCH_USER_REQ = 1007,			//ÓÃ»§ËÑË÷ÇëÇó
-	ID_SEARCH_USER_RSP = 1008,			//ËÑË÷ÓÃ»§»Ø°ü
-	ID_ADD_FRIEND_REQ = 1009,			//ÉêÇëÌí¼ÓºÃÓÑÇëÇó
-	ID_ADD_FRIEND_RSP = 1010,			//ÉêÇëÌí¼ÓºÃÓÑ»Ø¸´
-	ID_NOTIFY_ADD_FRIEND_REQ = 1011,	//Í¨ÖªÓÃ»§Ìí¼ÓºÃÓÑÉêÇë
-	ID_AUTH_FRIEND_REQ = 1013,			//ÈÏÖ¤ºÃÓÑÇëÇó
-	ID_AUTH_FRIEND_RSP = 1014,			//ÈÏÖ¤ºÃÓÑ»Ø¸´
-	ID_NOTIFY_AUTH_FRIEND_REQ = 1015,	//Í¨ÖªÓÃ»§ÈÏÖ¤ºÃÓÑÉêÇë
-	ID_TEXT_CHAT_MSG_REQ = 1017,		//ÎÄ±¾ÁÄÌìÐÅÏ¢ÇëÇó
-	ID_TEXT_CHAT_MSG_RSP = 1018,		//ÎÄ±¾ÁÄÌìÐÅÏ¢»Ø¸´
-	ID_NOTIFY_TEXT_CHAT_MSG_REQ = 1019,	//Í¨ÖªÓÃ»§ÎÄ±¾ÁÄÌìÐÅÏ¢
+	MSG_CHAT_LOGIN = 1005,				//ï¿½Ã»ï¿½ï¿½ï¿½Â½
+	MSG_CHAT_LOGIN_RSP = 1006,			//ï¿½Ã»ï¿½ï¿½ï¿½Â½ï¿½Ø°ï¿½
+	ID_SEARCH_USER_REQ = 1007,			//ï¿½Ã»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+	ID_SEARCH_USER_RSP = 1008,			//ï¿½ï¿½ï¿½ï¿½ï¿½Ã»ï¿½ï¿½Ø°ï¿½
+	ID_ADD_FRIEND_REQ = 1009,			//ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Óºï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+	ID_ADD_FRIEND_RSP = 1010,			//ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Óºï¿½ï¿½Ñ»Ø¸ï¿½
+	ID_NOTIFY_ADD_FRIEND_REQ = 1011,	//Í¨Öªï¿½Ã»ï¿½ï¿½ï¿½Óºï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+	ID_AUTH_FRIEND_REQ = 1013,			//ï¿½ï¿½Ö¤ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+	ID_AUTH_FRIEND_RSP = 1014,			//ï¿½ï¿½Ö¤ï¿½ï¿½ï¿½Ñ»Ø¸ï¿½
+	ID_NOTIFY_AUTH_FRIEND_REQ = 1015,	//Í¨Öªï¿½Ã»ï¿½ï¿½ï¿½Ö¤ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+	ID_TEXT_CHAT_MSG_REQ = 1017,		//ï¿½Ä±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ï¢ï¿½ï¿½ï¿½ï¿½
+	ID_TEXT_CHAT_MSG_RSP = 1018,		//ï¿½Ä±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ï¢ï¿½Ø¸ï¿½
+	ID_NOTIFY_TEXT_CHAT_MSG_REQ = 1019,	//Í¨Öªï¿½Ã»ï¿½ï¿½Ä±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ï¢
 };
 
-// DeferÀà
+// Deferï¿½ï¿½
 class Defer
 {
 public:
-	// ½ÓÊÜÒ»¸ölambda±í´ïÊ½»òÕßº¯ÊýÖ¸Õë
+	// ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½lambdaï¿½ï¿½ï¿½Ê½ï¿½ï¿½ï¿½ßºï¿½ï¿½ï¿½Ö¸ï¿½ï¿½
 	Defer(std::function<void()> func) : _func(func) {};
-	// Îö¹¹º¯ÊýÖÐÖ´ÐÐ´«ÈëµÄº¯Êý
+	// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö´ï¿½Ð´ï¿½ï¿½ï¿½Äºï¿½ï¿½ï¿½
 	~Defer() {
 		_func();
 		std::cout << "defer auto recycled resource...\n";

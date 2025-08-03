@@ -1,11 +1,11 @@
-#include "LogicSystem.h"
+ï»¿#include "LogicSystem.h"
 #include "HttpConnection.h"
 #include "VerifyGrpcClient.h"
 #include "StatusGrpcClient.h"
 #include "RedisMgr.h"
 #include "MysqlMgr.h"
 
-// ´¦ÀíÖ¸¶¨Â·¾¶µÄGETÇëÇó
+// ï¿½ï¿½ï¿½ï¿½Ö¸ï¿½ï¿½Â·ï¿½ï¿½ï¿½ï¿½GETï¿½ï¿½ï¿½ï¿½
 bool LogicSystem::HandleGet(std::string path, std::shared_ptr<HttpConnection> conn)
 {
 	if (_get_handlers.find(path) == _get_handlers.end()) {
@@ -15,7 +15,7 @@ bool LogicSystem::HandleGet(std::string path, std::shared_ptr<HttpConnection> co
 	return true;
 }
 
-// ´¦ÀíÖ¸¶¨Â·¾¶µÄPOSTÇëÇó
+// ï¿½ï¿½ï¿½ï¿½Ö¸ï¿½ï¿½Â·ï¿½ï¿½ï¿½ï¿½POSTï¿½ï¿½ï¿½ï¿½
 bool LogicSystem::HandlePost(std::string path, std::shared_ptr<HttpConnection> conn)
 {
 	if (_post_handlers.find(path) == _post_handlers.end()) {
@@ -25,13 +25,13 @@ bool LogicSystem::HandlePost(std::string path, std::shared_ptr<HttpConnection> c
 	return true;
 }
 
-// ×¢²á´¦ÀíGET·½·¨Â·ÓÉ£¬½ÓÊÜÂ·ÓÉºÍ»Øµ÷º¯Êý×÷Îª²ÎÊý
+// ×¢ï¿½á´¦ï¿½ï¿½GETï¿½ï¿½ï¿½ï¿½Â·ï¿½É£ï¿½ï¿½ï¿½ï¿½ï¿½Â·ï¿½ÉºÍ»Øµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Îªï¿½ï¿½ï¿½ï¿½
 void LogicSystem::RegGet(std::string url, HttpHandler handler)
 {
 	_get_handlers.insert(std::make_pair(url, handler));
 }
 
-// ×¢²á´¦ÀíPOST·½·¨Â·ÓÉ£¬½ÓÊÜÂ·ÓÉºÍ»Øµ÷º¯Êý×÷Îª²ÎÊý
+// ×¢ï¿½á´¦ï¿½ï¿½POSTï¿½ï¿½ï¿½ï¿½Â·ï¿½É£ï¿½ï¿½ï¿½ï¿½ï¿½Â·ï¿½ÉºÍ»Øµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Îªï¿½ï¿½ï¿½ï¿½
 void LogicSystem::RegPost(std::string url, HttpHandler handler)
 {
 	_post_handlers.insert(std::make_pair(url, handler));
@@ -39,7 +39,7 @@ void LogicSystem::RegPost(std::string url, HttpHandler handler)
 
 LogicSystem::LogicSystem() 
 {
-	// ×¢²á GET ²âÊÔÂ·ÓÉ
+	// ×¢ï¿½ï¿½ GET ï¿½ï¿½ï¿½ï¿½Â·ï¿½ï¿½
 	RegGet("/get_test", [](std::shared_ptr<HttpConnection> conn) {
 		beast::ostream(conn->_response.body()) << "receive get_test req";
 		int i = 0;
@@ -51,12 +51,12 @@ LogicSystem::LogicSystem()
 		}
 	});
 
-	// ×¢²á POST »ñÈ¡ÑéÖ¤ÂëÂ·ÓÉ
+	// ×¢ï¿½ï¿½ POST ï¿½ï¿½È¡ï¿½ï¿½Ö¤ï¿½ï¿½Â·ï¿½ï¿½
 	RegPost("/get_verifycode", [](std::shared_ptr<HttpConnection> conn) {
 		auto body_str = boost::beast::buffers_to_string(conn->_request.body().data());
 		std::cout << "receive body is " << std::endl << body_str;
 		conn->_response.set(http::field::content_type, "text/json");
-		// ½âÎö JSON Êý¾Ý
+		// ï¿½ï¿½ï¿½ï¿½ JSON ï¿½ï¿½ï¿½ï¿½
 		Json::Value root;
 		Json::Reader reader;
 		Json::Value src_root;
@@ -67,10 +67,10 @@ LogicSystem::LogicSystem()
 			root["error"] = ErrorCodes::ERROR_JSON;
 			std::string json_str = root.toStyledString();
 			beast::ostream(conn->_response.body()) << json_str;
-			// TODO: lambda±í´ïÊ½µÄ·µ»ØÖµÉùÃ÷Îªvoid£¬µ«·µ»ØÎªbool
+			// TODO: lambdaï¿½ï¿½ï¿½Ê½ï¿½Ä·ï¿½ï¿½ï¿½Öµï¿½ï¿½ï¿½ï¿½Îªvoidï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Îªbool
 			return true;
 		}
-		// Èç¹ûÊÕµ½µÄJSONÊý¾ÝÖÐemailÕâ¸ökey²»´æÔÚ
+		// ï¿½ï¿½ï¿½ï¿½Õµï¿½ï¿½ï¿½JSONï¿½ï¿½ï¿½ï¿½ï¿½ï¿½emailï¿½ï¿½ï¿½keyï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 		if (!src_root.isMember("email"))
 		{
 			std::cout << "Failed to parse JSON data!" << std::endl;
@@ -79,8 +79,8 @@ LogicSystem::LogicSystem()
 			beast::ostream(conn->_response.body()) << json_str;
 			return true;
 		}
-		// Èç¹ûÊÕµ½µÄJSONÊý¾ÝÖÐemailÕâ¸ökey´æÔÚ
-		// Í¨¹ýRPC½øÐÐÑéÖ¤
+		// ï¿½ï¿½ï¿½ï¿½Õµï¿½ï¿½ï¿½JSONï¿½ï¿½ï¿½ï¿½ï¿½ï¿½emailï¿½ï¿½ï¿½keyï¿½ï¿½ï¿½ï¿½
+		// Í¨ï¿½ï¿½RPCï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö¤
 		auto email = src_root["email"].asString();
 		auto rsp = VerifyGrpcClient::GetInstance()->GetVarifyCode(email);
 		std::cout << "email is " << email <<std::endl;
@@ -91,20 +91,20 @@ LogicSystem::LogicSystem()
 		return true;
 	});
 
-	// ×¢²á POST ÓÃ»§×¢²áÂ·ÓÉ
+	// ×¢ï¿½ï¿½ POST ï¿½Ã»ï¿½×¢ï¿½ï¿½Â·ï¿½ï¿½
 	RegPost("/user_register", [](std::shared_ptr<HttpConnection> conn) {
-		// ¶ÁÈ¡ request body ÖÐµÄÊý¾Ý
+		// ï¿½ï¿½È¡ request body ï¿½Ðµï¿½ï¿½ï¿½ï¿½ï¿½
 		auto body_str = boost::beast::buffers_to_string(conn->_request.body().data());
 		std::cout << "receive body is " << std::endl << body_str;
-		// ÉèÖÃ response ÄÚÈÝÀàÐÍ
+		// ï¿½ï¿½ï¿½ï¿½ response ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 		conn->_response.set(http::field::content_type, "text/json");
-		// ½âÎö JSON Êý¾Ý
-		Json::Value root;		// Ð´Èëµ½ response ÖÐµÄ json Êý¾Ý
+		// ï¿½ï¿½ï¿½ï¿½ JSON ï¿½ï¿½ï¿½ï¿½
+		Json::Value root;		// Ð´ï¿½ëµ½ response ï¿½Ðµï¿½ json ï¿½ï¿½ï¿½ï¿½
 		Json::Reader reader;
-		Json::Value src_root;	// ´Ó request ÖÐ¶Á³öµÄ json Êý¾Ý
-		// src_root ÊÇ´«³ö²ÎÊý
+		Json::Value src_root;	// ï¿½ï¿½ request ï¿½Ð¶ï¿½ï¿½ï¿½ï¿½ï¿½ json ï¿½ï¿½ï¿½ï¿½
+		// src_root ï¿½Ç´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 		bool parse_success = reader.parse(body_str, src_root);
-		// ½âÎöÊ§°Ü£¬Ôò·µ»Ø´íÎóÂë
+		// ï¿½ï¿½ï¿½ï¿½Ê§ï¿½Ü£ï¿½ï¿½ò·µ»Ø´ï¿½ï¿½ï¿½ï¿½ï¿½
 		if (!parse_success)
 		{
 			std::cout << "Failed to parse JSON data!" << std::endl;
@@ -114,7 +114,7 @@ LogicSystem::LogicSystem()
 			return true;
 		}
 
-		// ´Ó JSON ÖÐÄÃµ½ÕâÐ©×Ö¶ÎµÄÖµ
+		// ï¿½ï¿½ JSON ï¿½ï¿½ï¿½Ãµï¿½ï¿½ï¿½Ð©ï¿½Ö¶Îµï¿½Öµ
 		auto email = src_root["email"].asString();
 		auto name = src_root["user"].asString();
 		auto passwd = src_root["passwd"].asString();
@@ -122,10 +122,10 @@ LogicSystem::LogicSystem()
 		auto icon = src_root["icon"].asString();
 
 
-		// 1. ¼ìÑé redis ÖÐ email ¶ÔÓ¦µÄÑéÖ¤ÂëÊÇ·ñÒ»ÖÂ
-		std::string varify_code;	// ½ÓÊÕ redis ÖÐ±£´æµÄÑéÖ¤Âë
+		// 1. ï¿½ï¿½ï¿½ï¿½ redis ï¿½ï¿½ email ï¿½ï¿½Ó¦ï¿½ï¿½ï¿½ï¿½Ö¤ï¿½ï¿½ï¿½Ç·ï¿½Ò»ï¿½ï¿½
+		std::string varify_code;	// ï¿½ï¿½ï¿½ï¿½ redis ï¿½Ð±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö¤ï¿½ï¿½
 
-		// redis ÖÐÕÒ²»µ½ÓÊÏä¶ÔÓ¦µÄÑéÖ¤Âë£¬ÔòËµÃ÷ÑéÖ¤ÂëÒÑ¾­¹ýÆÚÁË
+		// redis ï¿½ï¿½ï¿½Ò²ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ó¦ï¿½ï¿½ï¿½ï¿½Ö¤ï¿½ë£¬ï¿½ï¿½Ëµï¿½ï¿½ï¿½ï¿½Ö¤ï¿½ï¿½ï¿½Ñ¾ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 		/*if (!RedisMgr::GetInstance()->Get(CODE_PREFIX + src_root["email"].asString(), varify_code))
 		{
 			std::cout << "get varify code expired" << std::endl;
@@ -136,7 +136,7 @@ LogicSystem::LogicSystem()
 		}*/
 		std::cout << "find varify code!" << std::endl;
 
-		// redis ÖÐµÄÑéÖ¤ÂëÓëÊäÈëµÄÑéÖ¤Âë²»Ò»ÖÂ
+		// redis ï¿½Ðµï¿½ï¿½ï¿½Ö¤ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö¤ï¿½ë²»Ò»ï¿½ï¿½
 		/*if (src_root["varifycode"].asString() != varify_code)
 		{
 			std::cout << "varify code error" << std::endl;
@@ -147,7 +147,7 @@ LogicSystem::LogicSystem()
 		}*/
 		std::cout << "varify code correct!" << std::endl;
 
-		// 2. ÃÜÂëºÍÈ·ÈÏÃÜÂëÊÇ·ñÒ»ÖÂ
+		// 2. ï¿½ï¿½ï¿½ï¿½ï¿½È·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½Ò»ï¿½ï¿½
 		if (passwd != confirm)
 		{
 			std::cout << "password err" << std::endl;
@@ -158,7 +158,7 @@ LogicSystem::LogicSystem()
 		}
 		std::cout << "password is same!" << std::endl;
 
-		// 3. ²éÕÒ Mysql Êý¾Ý¿â£¬ÅÐ¶ÏÓÃ»§ÊÇ·ñÒÑ¾­´æÔÚ
+		// 3. ï¿½ï¿½ï¿½ï¿½ Mysql ï¿½ï¿½ï¿½Ý¿â£¬ï¿½Ð¶ï¿½ï¿½Ã»ï¿½ï¿½Ç·ï¿½ï¿½Ñ¾ï¿½ï¿½ï¿½ï¿½ï¿½
 		int uid = MysqlMgr::GetInstance()->RegUserTransaction(name, email, passwd, icon);
 		if (uid == 0 || uid == -1)
 		{
@@ -170,7 +170,7 @@ LogicSystem::LogicSystem()
 		}
 		std::cout << "user is new!" << std::endl;
 
-		// ¸ø¿Í»§¶ËµÄ»Ø°ü
+		// ï¿½ï¿½ï¿½Í»ï¿½ï¿½ËµÄ»Ø°ï¿½
 		root["error"] = 0;
 		root["uid"] = uid;
 		root["email"] = email;
@@ -184,18 +184,18 @@ LogicSystem::LogicSystem()
 		return true;
 	});
 
-	// ×¢²á POST ÖØÖÃÃÜÂëÂ·ÓÉ
+	// ×¢ï¿½ï¿½ POST ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Â·ï¿½ï¿½
 	RegPost("/reset_pwd", [](std::shared_ptr<HttpConnection> conn) {
 		auto body_str = boost::beast::buffers_to_string(conn->_request.body().data());
 		std::cout << "receive body is " << std::endl << body_str;
 		conn->_response.set(http::field::content_type, "text/json");
-		// ½âÎö JSON Êý¾Ý
+		// ï¿½ï¿½ï¿½ï¿½ JSON ï¿½ï¿½ï¿½ï¿½
 		Json::Value root;		
 		Json::Value src_root;
 		Json::Reader reader;
-		// src_root ÊÇ´«³ö²ÎÊý
+		// src_root ï¿½Ç´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 		bool parse_success = reader.parse(body_str, src_root);
-		// ½âÎöÊ§°Ü£¬Ôò·µ»Ø´íÎóÂë
+		// ï¿½ï¿½ï¿½ï¿½Ê§ï¿½Ü£ï¿½ï¿½ò·µ»Ø´ï¿½ï¿½ï¿½ï¿½ï¿½
 		if (!parse_success)
 		{
 			std::cout << "Failed to parse JSON data!" << std::endl;
@@ -204,13 +204,13 @@ LogicSystem::LogicSystem()
 			beast::ostream(conn->_response.body()) << json_str;
 			return true;
 		}
-		// ´Ó JSON ÖÐÄÃµ½ÕâÐ©×Ö¶ÎµÄÖµ
+		// ï¿½ï¿½ JSON ï¿½ï¿½ï¿½Ãµï¿½ï¿½ï¿½Ð©ï¿½Ö¶Îµï¿½Öµ
 		auto email = src_root["email"].asString();
 		auto name = src_root["user"].asString();
 		auto passwd = src_root["passwd"].asString();
 		
-		// 1. ¼ìÑé redis ÖÐ email ¶ÔÓ¦µÄÑéÖ¤ÂëÊÇ·ñÒ»ÖÂ
-		std::string varify_code;	// ½ÓÊÕ redis ÖÐ±£´æµÄÑéÖ¤Âë
+		// 1. ï¿½ï¿½ï¿½ï¿½ redis ï¿½ï¿½ email ï¿½ï¿½Ó¦ï¿½ï¿½ï¿½ï¿½Ö¤ï¿½ï¿½ï¿½Ç·ï¿½Ò»ï¿½ï¿½
+		std::string varify_code;	// ï¿½ï¿½ï¿½ï¿½ redis ï¿½Ð±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö¤ï¿½ï¿½
 		if (!RedisMgr::GetInstance()->Get(CODE_PREFIX + src_root["email"].asString(), varify_code))
 		{
 			std::cout << "get varify code expired" << std::endl;
@@ -220,7 +220,7 @@ LogicSystem::LogicSystem()
 			return true;
 		}
 		std::cout << "find varify code!" << std::endl;
-		// redis ÖÐµÄÑéÖ¤ÂëÓëÊäÈëµÄÑéÖ¤Âë²»Ò»ÖÂ
+		// redis ï¿½Ðµï¿½ï¿½ï¿½Ö¤ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö¤ï¿½ë²»Ò»ï¿½ï¿½
 		if (src_root["varifycode"].asString() != varify_code)
 		{
 			std::cout << "varify code error" << std::endl;
@@ -231,7 +231,7 @@ LogicSystem::LogicSystem()
 		}
 		std::cout << "varify code correct!" << std::endl;
 
-		// 2. ²éÕÒ Mysql Êý¾Ý¿â£¬ÅÐ¶ÏÓÃ»§ÃûºÍÓÊÏäÊÇ·ñÆ¥Åä
+		// 2. ï¿½ï¿½ï¿½ï¿½ Mysql ï¿½ï¿½ï¿½Ý¿â£¬ï¿½Ð¶ï¿½ï¿½Ã»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½Æ¥ï¿½ï¿½
 		if (!MysqlMgr::GetInstance()->CheckEmail(name, email))
 		{
 			std::cout << " user email not match" << std::endl;
@@ -241,7 +241,7 @@ LogicSystem::LogicSystem()
 			return true;
 		}
 
-		// 3. ½«¾ÉÃÜÂë¸üÐÂÎªÐÂÃÜÂë
+		// 3. ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Îªï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 		if (!MysqlMgr::GetInstance()->UpdatePwd(name, passwd))
 		{
 			std::cout << " update pwd failed" << std::endl;
@@ -252,7 +252,7 @@ LogicSystem::LogicSystem()
 		}
 		std::cout << "succeed to update password as: " << passwd << std::endl;
 
-		// ¸ø¿Í»§¶ËµÄ»Ø°ü
+		// ï¿½ï¿½ï¿½Í»ï¿½ï¿½ËµÄ»Ø°ï¿½
 		root["error"] = 0;
 		root["email"] = email;
 		root["user"] = name;
@@ -263,7 +263,7 @@ LogicSystem::LogicSystem()
 		return true;
 	});
 
-	// ×¢²á POST ÓÃ»§µÇÂ¼Â·ÓÉ
+	// ×¢ï¿½ï¿½ POST ï¿½Ã»ï¿½ï¿½ï¿½Â¼Â·ï¿½ï¿½
 	RegPost("/user_login", [](std::shared_ptr<HttpConnection> conn) {
 		auto body_str = boost::beast::buffers_to_string(conn->_request.body().data());
 		std::cout << "receive body is " << std::endl << body_str;
@@ -280,12 +280,12 @@ LogicSystem::LogicSystem()
 			beast::ostream(conn->_response.body()) << json_str;
 			return true;
 		}
-		// ´Ó JSON ÖÐÄÃµ½ÕâÐ©×Ö¶ÎµÄÖµ
+		// ï¿½ï¿½ JSON ï¿½ï¿½ï¿½Ãµï¿½ï¿½ï¿½Ð©ï¿½Ö¶Îµï¿½Öµ
 		auto email = src_root["email"].asString();
 		auto passwd = src_root["passwd"].asString();
 
-		// ²éÑ¯ Mysql Êý¾Ý¿âÅÐ¶ÏÓÃ»§ÃûºÍÃÜÂëÊÇ·ñÆ¥Åä
-		UserInfo user_info;	// ´«³ö²ÎÊý
+		// ï¿½ï¿½Ñ¯ Mysql ï¿½ï¿½ï¿½Ý¿ï¿½ï¿½Ð¶ï¿½ï¿½Ã»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½Æ¥ï¿½ï¿½
+		UserInfo user_info;	// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 		if (!MysqlMgr::GetInstance()->CheckPwd(email, passwd, user_info))
 		{
 			std::cout << "user password not match" << std::endl;
@@ -294,7 +294,7 @@ LogicSystem::LogicSystem()
 			beast::ostream(conn->_response.body()) << json_str;
 			return true;
 		}
-		// ²éÑ¯StatusServerÕÒµ½ºÏÊÊµÄÁ¬½Ó
+		// ï¿½ï¿½Ñ¯StatusServerï¿½Òµï¿½ï¿½ï¿½ï¿½Êµï¿½ï¿½ï¿½ï¿½ï¿½
 		auto reply = StatusGrpcClient::GetInstance()->GetChatServer(user_info.uid);
 		if (reply.error())
 		{
@@ -305,7 +305,7 @@ LogicSystem::LogicSystem()
 			beast::ostream(conn->_response.body()) << json_str;
 			return true;
 		}
-		// ÑéÖ¤³É¹¦£¬»Ø°ü
+		// ï¿½ï¿½Ö¤ï¿½É¹ï¿½ï¿½ï¿½ï¿½Ø°ï¿½
 		std::cout << "succeed to load userinfo uid is " << user_info.uid << std::endl;
 		root["error"] = ErrorCodes::SUCCESS;
 		root["user"] = user_info.name;
